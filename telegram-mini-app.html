@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e1122">
+<title>Мини-игра · Вход</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #0e1122; color: #f1f2f8;
+    min-height: 100vh; overflow-x: hidden;
+    display: flex; flex-direction: column;
+  }
+
+  /* ── фон: плавающие пятна ── */
+  .blob { position: fixed; border-radius: 50%; filter: blur(70px); opacity: .32; z-index: 0; pointer-events: none; }
+  .blob-1 { width: 46vmax; height: 46vmax; background: #5b3df0; top: -18vmax; left: -16vmax; animation: float1 14s ease-in-out infinite alternate; }
+  .blob-2 { width: 40vmax; height: 40vmax; background: #0e7490; bottom: -16vmax; right: -14vmax; animation: float2 17s ease-in-out infinite alternate; }
+  @keyframes float1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(6vmax, 4vmax) scale(1.12); } }
+  @keyframes float2 { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(-5vmax, -6vmax) scale(.95); } }
+
+  .app {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 480px; margin: 0 auto;
+    padding: clamp(20px, 6vw, 36px) clamp(16px, 5vw, 28px) calc(clamp(20px, 6vw, 36px) + env(safe-area-inset-bottom));
+    flex: 1; display: flex; flex-direction: column;
+  }
+
+  .screen { display: none; flex-direction: column; flex: 1; animation: fadein .35s ease both; }
+  .screen.active { display: flex; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* ── Экран 1: вход ── */
+  .logo {
+    width: clamp(76px, 20vw, 96px); height: clamp(76px, 20vw, 96px);
+    margin: clamp(12px, 6vh, 48px) auto 18px; border-radius: 26px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(38px, 11vw, 48px);
+    background: linear-gradient(135deg, rgba(124,92,255,.25), rgba(34,211,238,.18));
+    border: 1px solid rgba(124,92,255,.45);
+    animation: glow 2.6s ease-in-out infinite;
+  }
+  @keyframes glow { 0%, 100% { box-shadow: 0 0 26px rgba(124,92,255,.28); } 50% { box-shadow: 0 0 54px rgba(124,92,255,.5); } }
+  .title {
+    text-align: center; font-size: clamp(1.7rem, 7.5vw, 2.4rem); font-weight: 800; letter-spacing: .04em;
+    background: linear-gradient(90deg, #a78bfa, #22d3ee);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .subtitle { text-align: center; color: #9aa0b5; font-size: clamp(.9rem, 3.6vw, 1rem); margin: 10px auto 26px; max-width: 34ch; line-height: 1.5; }
+
+  .card {
+    background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.09);
+    border-radius: 22px; padding: clamp(18px, 5vw, 26px); backdrop-filter: blur(10px);
+  }
+  .field-label { display: block; font-size: .85rem; color: #9aa0b5; margin-bottom: 8px; font-weight: 600; letter-spacing: .02em; }
+  input {
+    width: 100%; height: 54px; border-radius: 14px;
+    border: 1.5px solid rgba(255,255,255,.14); background: rgba(10,12,26,.65);
+    color: #f1f2f8; font-size: 16px; padding: 0 16px; outline: none;
+    transition: border-color .2s, box-shadow .2s; font-family: inherit;
+  }
+  input::placeholder { color: #5d6479; }
+  input:focus { border-color: #7c5cff; box-shadow: 0 0 0 4px rgba(124,92,255,.18); }
+  .error { color: #fb7185; font-size: .85rem; margin-top: 8px; min-height: 1.1em; }
+  .hidden { display: none !important; }
+
+  .btn {
+    width: 100%; height: 54px; border: none; border-radius: 14px;
+    font-size: 1.02rem; font-weight: 700; color: #fff; cursor: pointer; font-family: inherit;
+    background: linear-gradient(135deg, #7c5cff, #4f46e5);
+    box-shadow: 0 8px 24px rgba(99,76,255,.35);
+    transition: transform .12s, box-shadow .2s, opacity .2s; touch-action: manipulation;
+  }
+  .btn:active { transform: scale(.975); }
+  .btn.ghost { background: transparent; border: 1.5px solid rgba(255,255,255,.18); color: #c3c8da; box-shadow: none; height: 48px; }
+  #btn-play { margin-top: 14px; }
+
+  .env { text-align:center; margin-top: auto; padding-top: 26px; color: #6b7186; font-size: .8rem; }
+  .env .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: #6b7186; }
+  .env.tg .dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+
+  /* ── Экран 2: ожидание ── */
+  .wait-head { text-align: center; margin-top: clamp(8px, 4vh, 34px); }
+  .dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+  .dots span { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #7c5cff, #22d3ee); animation: bounce 1.2s infinite; }
+  .dots span:nth-child(2) { animation-delay: .15s; }
+  .dots span:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .55; } 30% { transform: translateY(-9px); opacity: 1; } }
+  .wait-title { font-size: clamp(1.25rem, 5.5vw, 1.55rem); font-weight: 800; }
+  .counter { margin: 14px auto 6px; font-size: .95rem; color: #9aa0b5; }
+  .counter b { color: #f1f2f8; font-size: 1.25rem; }
+  .progress { width: min(240px, 70%); height: 6px; border-radius: 99px; background: rgba(255,255,255,.09); margin: 8px auto 22px; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 25%; border-radius: 99px; background: linear-gradient(90deg, #7c5cff, #22d3ee); transition: width .5s ease; }
+
+  .players { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .player, .slot {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px; padding: 12px 14px;
+  }
+  .player.new { animation: pop-in .45s ease both; border-color: rgba(52,211,153,.45); }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.05rem; color: #fff; flex: none; }
+  .g0 { background: linear-gradient(135deg, #7c5cff, #22d3ee); }
+  .g1 { background: linear-gradient(135deg, #f472b6, #fb923c); }
+  .g2 { background: linear-gradient(135deg, #34d399, #0ea5e9); }
+  .g3 { background: linear-gradient(135deg, #fbbf24, #f43f5e); }
+  .g4 { background: linear-gradient(135deg, #a78bfa, #ec4899); }
+  .g5 { background: linear-gradient(135deg, #38bdf8, #818cf8); }
+  .pinfo { flex: 1; min-width: 0; }
+  .pname { font-weight: 700; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pstatus { font-size: .8rem; color: #9aa0b5; margin-top: 2px; }
+  .pstatus.joined { color: #34d399; }
+  .badge {
+    flex: none; font-size: .72rem; font-weight: 700; letter-spacing: .04em; padding: 5px 10px;
+    border-radius: 99px; background: rgba(124,92,255,.2); color: #b8a5ff; border: 1px solid rgba(124,92,255,.4);
+  }
+  .slot { border-style: dashed; border-color: rgba(255,255,255,.16); background: rgba(255,255,255,.02); opacity: .75; }
+  .slot .avatar { background: rgba(255,255,255,.05); border: 1.5px dashed rgba(255,255,255,.22); color: #5d6479; animation: slotpulse 2s infinite; }
+  @keyframes slotpulse { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+  .sname { color: #6b7186; font-size: .9rem; }
+
+  .wait-status { text-align: center; color: #c3c8da; font-size: .95rem; margin: 20px 0 6px; min-height: 1.4em; }
+  .wait-hint { text-align: center; color: #6b7186; font-size: .8rem; margin-bottom: 18px; line-height: 1.5; }
+  #btn-leave { margin-top: auto; }
+
+  /* ── обратный отсчёт ── */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(10,12,26,.88); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .count {
+    font-size: clamp(5rem, 28vw, 9rem); font-weight: 900;
+    background: linear-gradient(135deg, #a78bfa, #22d3ee);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: countpop .8s ease both;
+  }
+  @keyframes countpop { 0% { transform: scale(1.6); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 100% { transform: scale(.92); opacity: .9; } }
+
+  /* ── Экран 3: команда собрана ── */
+  .start-wrap { text-align: center; margin-top: clamp(10px, 5vh, 40px); display: flex; flex-direction: column; flex: 1; }
+  .party { font-size: clamp(56px, 18vw, 84px); animation: cheer 1.6s ease-in-out infinite; }
+  @keyframes cheer { 0%, 100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(6deg) scale(1.08); } }
+  .start-title { font-size: clamp(1.4rem, 6.5vw, 1.9rem); font-weight: 800; margin-top: 12px; }
+  .start-sub { color: #9aa0b5; margin: 10px auto 24px; max-width: 32ch; line-height: 1.55; font-size: .95rem; }
+  .team { text-align: left; }
+  #btn-home { margin-top: auto; }
+</style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="app">
+
+    <!-- Экран 1: вход -->
+    <section id="screen-login" class="screen active">
+      <div class="logo">🎲</div>
+      <h1 class="title">МИНИ-ИГРА</h1>
+      <p class="subtitle">Соберите компанию друзей и играйте прямо в Telegram</p>
+      <div class="card">
+        <label class="field-label" for="name-input">Ваше имя</label>
+        <input id="name-input" maxlength="20" placeholder="Например, Алексей" autocomplete="off" spellcheck="false">
+        <div id="error" class="error hidden"></div>
+        <button id="btn-play" class="btn" type="button">Играть</button>
+      </div>
+      <p id="env" class="env"><span class="dot"></span><span id="env-text"></span></p>
+    </section>
+
+    <!-- Экран 2: ожидание игроков -->
+    <section id="screen-waiting" class="screen">
+      <div class="wait-head">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <h2 class="wait-title">Ожидание игроков</h2>
+        <p class="counter"><b id="p-count">1</b> из <span id="p-need">4</span></p>
+        <div class="progress"><i id="p-bar"></i></div>
+      </div>
+      <ul id="players" class="players"></ul>
+      <p id="wait-status" class="wait-status"></p>
+      <p class="wait-hint">Отправьте друзьям ссылку на это приложение — как только соберутся все игроки, игра начнётся автоматически</p>
+      <button id="btn-leave" class="btn ghost" type="button">Выйти из очереди</button>
+    </section>
+
+    <!-- Экран 3: команда собрана -->
+    <section id="screen-start" class="screen">
+      <div class="start-wrap">
+        <div class="party">🎉</div>
+        <h2 class="start-title">Команда собрана!</h2>
+        <p class="start-sub">Все игроки на месте. Игровой процесс появится на следующем этапе разработки</p>
+        <ul id="team" class="players team"></ul>
+        <button id="btn-home" class="btn" type="button">На главную</button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Обратный отсчёт -->
+  <div id="overlay" class="overlay hidden"><div id="count-num" class="count">3</div></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── Telegram WebApp SDK ── */
+  var tg = (window.Telegram && window.Telegram.WebApp) || null;
+  try {
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor('#0e1122');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#0e1122');
+    }
+  } catch (e) {}
+
+  var NEED = 4;                                  // сколько игроков нужно для старта
+  var STORAGE_KEY = 'minigame.player.name';      // ключ для сохранения имени
+  var BOT_NAMES = ['Аня', 'Миша', 'Катя', 'Дима', 'Оля', 'Саша', 'Женя', 'Кирилл', 'Настя', 'Лиза', 'Пётр', 'Марина'];
+
+  var players = [];      // { name: String, you: Boolean, grad: 'g0'..'g5' }
+  var timers = [];
+  var gradIdx = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function haptic(kind) {
+    try { if (tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred) tg.HapticFeedback.impactOccurred(kind); } catch (e) {}
+  }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function plural(n, forms) {
+    var m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return forms[0];
+    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return forms[1];
+    return forms[2];
+  }
+  function initials(name) {
+    var clean = name.replace(/[^0-9A-Za-zА-Яа-яЁё ]/g, ' ').trim();
+    var parts = clean.split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    if (parts.length > 1) return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+    return parts[0].charAt(0).toUpperCase();
+  }
+  function show(id) {
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
+    $(id).classList.add('active');
+  }
+
+  /* ── индикатор окружения ── */
+  (function initEnv() {
+    var envEl = $('env'), envText = $('env-text');
+    if (tg) { envEl.classList.add('tg'); envText.textContent = 'Запущено в Telegram'; }
+    else { envText.textContent = 'Предпросмотр в браузере · приложение готово к встраиванию в Telegram'; }
+  })();
+
+  /* ── Экран 1: вход ── */
+  var input = $('name-input');
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  if (saved) input.value = saved;
+  else if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
+    input.value = tg.initDataUnsafe.user.first_name;   // предзаполняем именем из Telegram
+  }
+
+  function confirmName() {
+    var name = input.value.replace(/\s+/g, ' ').trim();
+    var err = $('error');
+    if (name.length < 2) {
+      err.textContent = 'Введите имя — минимум 2 символа';
+      err.classList.remove('hidden');
+      input.focus();
+      return;
+    }
+    err.classList.add('hidden');
+    try { localStorage.setItem(STORAGE_KEY, name); } catch (e) {}
+    haptic('medium');
+    startWaiting(name);
+  }
+  $('btn-play').addEventListener('click', confirmName);
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') confirmName(); });
+
+  /* ── Экран 2: ожидание ── */
+  function renderLobby(newIdx) {
+    var list = $('players');
+    list.innerHTML = '';
+    players.forEach(function (p, i) {
+      var li = document.createElement('li');
+      li.className = 'player' + (i === newIdx ? ' new' : '');
+      var av = document.createElement('div');
+      av.className = 'avatar ' + p.grad;
+      av.textContent = initials(p.name);
+      var info = document.createElement('div');
+      info.className = 'pinfo';
+      var nm = document.createElement('div');
+      nm.className = 'pname';
+      nm.textContent = p.name;
+      var st = document.createElement('div');
+      st.className = 'pstatus' + (i === newIdx && !p.you ? ' joined' : '');
+      st.textContent = p.you ? 'вы в лобби' : (i === newIdx ? 'только что присоединился' : 'в лобби');
+      info.appendChild(nm); info.appendChild(st);
+      li.appendChild(av); li.appendChild(info);
+      if (p.you) {
+        var b = document.createElement('span');
+        b.className = 'badge';
+        b.textContent = 'Вы';
+        li.appendChild(b);
+      }
+      list.appendChild(li);
+    });
+    for (var s = players.length; s < NEED; s++) {
+      var slot = document.createElement('li');
+      slot.className = 'slot';
+      slot.innerHTML = '<div class="avatar">?</div><div class="pinfo"><div class="pname sname">Свободное место</div><div class="pstatus">ожидаем игрока…</div></div>';
+      list.appendChild(slot);
+    }
+    $('p-count').textContent = players.length;
+    $('p-bar').style.width = (players.length / NEED * 100) + '%';
+    var left = NEED - players.length;
+    $('wait-status').textContent = left > 0
+      ? 'Ожидаем ещё ' + left + ' ' + plural(left, ['игрока', 'игрока', 'игроков']) + '…'
+      : 'Все игроки собрались!';
+  }
+
+  function startWaiting(name) {
+    clearTimers();
+    gradIdx = 1;
+    players = [{ name: name, you: true, grad: 'g0' }];
+    show('screen-waiting');
+    renderLobby(-1);
+
+    /* Имитация подключения: реальные игроки появятся, когда будет сервер (этап 2) */
+    var bots = BOT_NAMES.slice().sort(function () { return Math.random() - .5; }).slice(0, NEED - 1);
+    var delay = 1600 + Math.random() * 1600;
+    bots.forEach(function (bot) {
+      timers.push(setTimeout(function () { joinPlayer(bot); }, delay));
+      delay += 1200 + Math.random() * 2200;
+    });
+  }
+
+  function joinPlayer(name) {
+    players.push({ name: name, you: false, grad: 'g' + (gradIdx % 6) });
+    gradIdx++;
+    haptic('light');
+    renderLobby(players.length - 1);
+    if (players.length >= NEED) {
+      $('wait-status').textContent = 'Все игроки собрались!';
+      timers.push(setTimeout(beginCountdown, 900));
+    }
+  }
+
+  /* ── обратный отсчёт перед стартом ── */
+  function beginCountdown() {
+    var overlay = $('overlay'), num = $('count-num');
+    overlay.classList.remove('hidden');
+    var n = 3;
+    function tick() {
+      num.textContent = n;
+      num.style.animation = 'none';
+      void num.offsetWidth;      // перезапуск CSS-анимации
+      num.style.animation = '';
+      haptic('medium');
+      n--;
+      if (n > 0) { timers.push(setTimeout(tick, 850)); }
+      else { timers.push(setTimeout(function () { overlay.classList.add('hidden'); showStart(); }, 850)); }
+    }
+    tick();
+  }
+
+  /* ── Экран 3: команда собрана ── */
+  function showStart() {
+    var team = $('team');
+    team.innerHTML = '';
+    players.forEach(function (p) {
+      var li = document.createElement('li');
+      li.className = 'player';
+      var av = document.createElement('div');
+      av.className = 'avatar ' + p.grad;
+      av.textContent = initials(p.name);
+      var info = document.createElement('div');
+      info.className = 'pinfo';
+      var nm = document.createElement('div');
+      nm.className = 'pname';
+      nm.textContent = p.name;
+      info.appendChild(nm);
+      li.appendChild(av); li.appendChild(info);
+      team.appendChild(li);
+    });
+    show('screen-start');
+    haptic('heavy');
+  }
+
+  $('btn-leave').addEventListener('click', function () {
+    clearTimers();
+    players = [];
+    haptic('light');
+    show('screen-login');
+  });
+  $('btn-home').addEventListener('click', function () {
+    clearTimers();
+    players = [];
+    haptic('light');
+    show('screen-login');
+  });
+})();
+</script>
+</body>
+</html>
