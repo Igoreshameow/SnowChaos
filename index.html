@@ -1,410 +1,2511 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0e1122">
-<title>Мини-игра · Вход</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новогодняя игра 2027 — вход</title>
+<meta name="description" content="Сайт новогодней игры, которая проходит в Telegram: вход для админа и наблюдателей.">
+<meta name="theme-color" content="#081229">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%84%3C/text%3E%3C/svg%3E">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    background: #0e1122; color: #f1f2f8;
-    min-height: 100vh; overflow-x: hidden;
-    display: flex; flex-direction: column;
+:root {
+  --bg-deep: #081229;
+  --bg-mid: #122a58;
+  --bg-top: #1e4380;
+  --ink: #f5f2ea;
+  --ink-muted: #b7c2d8;
+  --gold: #f6c65b;
+  --gold-deep: #c98f1c;
+  --ice: #8fd6ff;
+  --card: #122246;
+  --card-strong: #223c72;
+  --line: rgba(255, 255, 255, 0.16);
+  --danger: #ffb4ab;
+  --radius: 22px;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "PT Sans", sans-serif;
+  --font-display: Georgia, "Times New Roman", "Noto Serif", "PT Serif", serif;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font);
+  font-size: clamp(16px, 1vw + 12px, 18px);
+  line-height: 1.55;
+  color: var(--ink);
+  background: radial-gradient(120% 80% at 50% -10%, var(--bg-top) 0%, var(--bg-mid) 38%, var(--bg-deep) 100%);
+}
+
+::selection { background: rgba(246, 198, 91, 0.35); }
+
+.icon { display: block; width: 1.75em; height: 1.75em; fill: currentColor; }
+
+/* ── Декор: снег и гирлянда ───────────────────────────── */
+#snow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.garland::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9px;
+  height: 2px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.bulb {
+  position: absolute;
+  top: 11px;
+  width: 10px;
+  height: 14px;
+  margin-left: -5px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--c);
+  box-shadow: 0 0 5px 1px var(--c), 0 0 12px 3px var(--c);
+  animation: twinkle 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.33s);
+}
+.bulb::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 2px;
+  background: #2b2418;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* ── Шапка и подвал ──────────────────────────────────── */
+.top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: clamp(56px, 8vw, 76px) clamp(16px, 4vw, 40px) 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  white-space: nowrap;
+}
+.brand__badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.5em;
+  height: 2.5em;
+  padding: 0 0.5em;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+  color: #1c1407;
+  font-weight: 800;
+  font-size: 0.85em;
+  box-shadow: 0 6px 18px rgba(246, 198, 91, 0.35);
+}
+.brand:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 8px; }
+/* на главной название уже есть в заголовке — в шапке его не дублируем */
+body[data-view="home"] .brand { display: none; }
+
+.session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.3em 0.3em 0.3em 0.9em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.9em;
+}
+.session[hidden] { display: none; }
+.session__role { color: var(--gold); font-weight: 700; }
+.session__name { min-width: 0; overflow-wrap: anywhere; }
+
+.foot {
+  position: relative;
+  z-index: 1;
+  padding: 16px clamp(16px, 4vw, 40px) 28px;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.85em;
+}
+.noscript {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 1em 1.2em;
+  color: var(--danger);
+  background: rgba(255, 180, 171, 0.12);
+  border: 1px solid rgba(255, 180, 171, 0.4);
+  border-radius: 14px;
+}
+
+/* ── Основной блок и представления ───────────────────── */
+main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 40px) clamp(16px, 4vw, 40px) clamp(32px, 6vw, 64px);
+}
+
+.view { animation: fade-in 0.35s ease-out both; }
+.view[hidden] { display: none; }
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+/* программный фокус на заголовке нужен только для скринридеров — рамку не показываем */
+h1[tabindex="-1"]:focus,
+h2[tabindex="-1"]:focus { outline: none; }
+
+/* ── Главная: заголовок и выбор роли ─────────────────── */
+.hero {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+}
+.eyebrow {
+  margin: 0 0 0.75em;
+  color: var(--ice);
+  font-size: 0.9em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.hero__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 3.2vw + 1.4rem, 4.2rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.hero__year { color: var(--gold); }
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .hero__year {
+    background: linear-gradient(180deg, #ffe9a8, var(--gold) 55%, var(--gold-deep));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
   }
+}
+.hero__lead {
+  margin: 0.75em 0 0;
+  color: var(--ink-muted);
+  font-size: clamp(1rem, 0.4vw + 0.9rem, 1.15rem);
+}
+/* на узких экранах год переносится на отдельную строку — заголовок не прижимается к краям */
+@media (max-width: 480px) {
+  .hero__year { display: block; }
+}
+.countdown {
+  margin: 0.9em 0 0;
+  color: var(--ink-muted);
+  font-size: 0.95em;
+  font-weight: 600;
+}
+.countdown b {
+  color: var(--gold);
+  font-size: 1.25em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
 
-  /* ── фон: плавающие пятна ── */
-  .blob { position: fixed; border-radius: 50%; filter: blur(70px); opacity: .32; z-index: 0; pointer-events: none; }
-  .blob-1 { width: 46vmax; height: 46vmax; background: #5b3df0; top: -18vmax; left: -16vmax; animation: float1 14s ease-in-out infinite alternate; }
-  .blob-2 { width: 40vmax; height: 40vmax; background: #0e7490; bottom: -16vmax; right: -14vmax; animation: float2 17s ease-in-out infinite alternate; }
-  @keyframes float1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(6vmax, 4vmax) scale(1.12); } }
-  @keyframes float2 { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(-5vmax, -6vmax) scale(.95); } }
-
-  .app {
-    position: relative; z-index: 1;
-    width: 100%; max-width: 480px; margin: 0 auto;
-    padding: clamp(20px, 6vw, 36px) clamp(16px, 5vw, 28px) calc(clamp(20px, 6vw, 36px) + env(safe-area-inset-bottom));
-    flex: 1; display: flex; flex-direction: column;
+.roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: clamp(14px, 2.5vw, 24px);
+  margin-top: clamp(24px, 4vw, 44px);
+}
+.role {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: clamp(20px, 3vw, 30px);
+  color: inherit;
+  text-decoration: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+.role__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 0.25em;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.role__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 1.2vw + 1.1rem, 1.9rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.role__text { color: var(--ink-muted); }
+.role__cta {
+  margin-top: auto;
+  padding-top: 0.8em;
+  font-weight: 700;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.role--admin .role__icon,
+.role--admin .role__cta { color: var(--gold); }
+.role--watcher .role__icon,
+.role--watcher .role__cta { color: var(--ice); }
+@media (hover: hover) {
+  .role:hover {
+    transform: translateY(-4px);
+    background: var(--card-strong);
   }
+  .role--admin:hover { border-color: rgba(246, 198, 91, 0.6); }
+  .role--watcher:hover { border-color: rgba(143, 214, 255, 0.6); }
+}
+.role:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
 
-  .screen { display: none; flex-direction: column; flex: 1; animation: fadein .35s ease both; }
-  .screen.active { display: flex; }
-  @keyframes fadein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* ── Формы входа ─────────────────────────────────────── */
+.panel-col {
+  max-width: 460px;
+  margin: 0 auto;
+}
+.stage {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0 0 14px;
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-weight: 600;
+}
+.back:hover,
+.back:focus-visible { color: var(--ink); }
+.back:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
+.back .icon { width: 1.2em; height: 1.2em; }
 
-  /* ── Экран 1: вход ── */
-  .logo {
-    width: clamp(76px, 20vw, 96px); height: clamp(76px, 20vw, 96px);
-    margin: clamp(12px, 6vh, 48px) auto 18px; border-radius: 26px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: clamp(38px, 11vw, 48px);
-    background: linear-gradient(135deg, rgba(124,92,255,.25), rgba(34,211,238,.18));
-    border: 1px solid rgba(124,92,255,.45);
-    animation: glow 2.6s ease-in-out infinite;
+.panel {
+  padding: clamp(22px, 4vw, 36px);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.panel[hidden] { display: none; }
+.panel--admin { border-top: 4px solid var(--gold); }
+.panel--watcher { border-top: 4px solid var(--ice); }
+.panel--lobby { border-top: 4px solid var(--ice); text-align: center; }
+.panel--lobby.is-admin { border-top-color: var(--gold); }
+
+.panel__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.panel__icon .icon { width: 30px; height: 30px; }
+.panel--admin .panel__icon,
+.panel--lobby.is-admin .panel__icon { color: var(--gold); }
+.panel--watcher .panel__icon,
+.panel--lobby.is-watcher .panel__icon { color: var(--ice); }
+
+.panel__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1vw + 1.2rem, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.panel__sub {
+  margin: 0.5em 0 1.2em;
+  color: var(--ink-muted);
+}
+.panel__kicker {
+  margin: 0 0 0.15em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+.panel__note {
+  margin: 1.2em 0 0;
+  color: var(--ink-muted);
+  font-size: 0.95em;
+}
+
+.field { margin-bottom: 1em; }
+.field label {
+  display: block;
+  margin-bottom: 0.35em;
+  font-size: 0.95em;
+  font-weight: 600;
+}
+.opt {
+  color: var(--ink-muted);
+  font-size: 0.85em;
+  font-weight: 400;
+}
+.field__wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.65em 1em;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  background: rgba(8, 18, 41, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input::placeholder { color: rgba(183, 194, 216, 0.6); }
+input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(246, 198, 91, 0.25);
+}
+.field__wrap input { padding-right: 5.5em; }
+#watcher-code {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.field__toggle {
+  position: absolute;
+  right: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.field__toggle:hover { color: var(--ink); background: rgba(255, 255, 255, 0.08); }
+.field__toggle:focus-visible { outline: 2px solid var(--gold); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 48px;
+  padding: 0.7em 1.4em;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.2s, background 0.2s;
+}
+.btn:not(.btn--primary):hover { background: rgba(255, 255, 255, 0.16); }
+.btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.65; cursor: progress; transform: none; }
+.btn--primary {
+  color: #1c1407;
+  background: linear-gradient(135deg, #ffe29a, var(--gold) 50%, var(--gold-deep));
+  box-shadow: 0 10px 24px rgba(246, 198, 91, 0.3);
+}
+.btn--primary:hover { filter: brightness(1.06); }
+.btn--ghost { background: transparent; border-color: var(--line); }
+.btn--sm {
+  min-height: 36px;
+  padding: 0.35em 0.9em;
+  font-size: 0.85em;
+  border-radius: 10px;
+}
+form .btn--primary {
+  width: 100%;
+  margin-top: 0.5em;
+}
+.btn.is-loading .btn__label::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.5em;
+  vertical-align: -0.15em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.form-msg {
+  margin: 0 0 0.75em;
+  padding: 0.7em 1em;
+  color: var(--danger);
+  font-size: 0.95em;
+  background: rgba(255, 180, 171, 0.12);
+  border: 1px solid rgba(255, 180, 171, 0.4);
+  border-radius: 12px;
+}
+.form-msg[hidden] { display: none; }
+.shake { animation: shake 0.4s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.demo {
+  margin: 1.1em 0 0;
+  padding-top: 1em;
+  color: var(--ink-muted);
+  font-size: 0.9em;
+  border-top: 1px dashed var(--line);
+}
+code {
+  padding: 0.15em 0.5em;
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+}
+
+/* ── Экран после входа ──────────────────────────────── */
+.facts {
+  margin: 1.2em 0;
+  text-align: left;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.facts div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3em 12px;
+  padding: 0.7em 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.facts dt {
+  color: var(--ink-muted);
+  font-size: 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.facts dd {
+  margin: 0;
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.2em;
+}
+/* ── Панель админа: две стороны ─────────────────────────── */
+.admin {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(16px, 2.5vw, 24px);
+  align-items: start;
+}
+.admin__side { min-width: 0; }
+.admin__side > * + * { margin-top: clamp(16px, 2.5vw, 24px); }
+.admin__side .table-wrap { min-width: 0; }
+@media (max-width: 960px) {
+  .admin { grid-template-columns: 1fr; }
+}
+
+.card__title {
+  margin: 0 0 0.3em;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.card__hint {
+  margin: 0 0 1em;
+  color: var(--ink-muted);
+  font-size: 0.9em;
+}
+
+/* таблица участников */
+.table-wrap { overflow-x: auto; max-width: 100%; }
+.ptable {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ptable th,
+.ptable td {
+  padding: 8px 10px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.ptable th:first-child,
+.ptable td:first-child { text-align: left; }
+.ptable thead th {
+  color: var(--ink-muted);
+  font-size: 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ptable tbody tr:last-child td { border-bottom: 0; }
+.ptable tbody tr:hover td { background: rgba(255, 255, 255, 0.04); }
+.ptable td.total { color: var(--gold); font-weight: 700; }
+/* колонка «Итого» прилипает к правому краю и остаётся видимой при горизонтальном скролле */
+.ptable thead th:last-child,
+.ptable tbody td:last-child {
+  position: sticky;
+  right: 0;
+  background: var(--card);
+}
+.ptable thead th:last-child { z-index: 1; }
+.ptable tbody td:last-child { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.16); }
+/* «Участник» прилипает к левому краю: имена не теряются при скролле */
+.ptable th:first-child,
+.ptable tbody td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--card);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.16);
+}
+.table-legend {
+  margin: 0.8em 0 0;
+  color: var(--ink-muted);
+  font-size: 0.85em;
+}
+
+/* карточка игр */
+.game-block + .game-block {
+  margin-top: 1em;
+  padding-top: 1em;
+  border-top: 1px dashed var(--line);
+}
+.game-block__label {
+  margin: 0 0 0.2em;
+  color: var(--ink-muted);
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.game-block__name { margin: 0 0 0.3em; font-size: 1.1em; font-weight: 700; }
+.game-block__desc { margin: 0; color: var(--ink-muted); font-size: 0.95em; }
+
+/* статус текущей игры / перебивки */
+.status__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25em 0.8em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.chip--pause {
+  color: var(--danger);
+  border-color: rgba(255, 180, 171, 0.5);
+  background: rgba(255, 180, 171, 0.1);
+}
+.status__name {
+  margin: 0.6em 0 0.15em;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.status__meta { margin: 0 0 1em; color: var(--ink-muted); }
+.timers { display: flex; flex-wrap: wrap; gap: 12px; }
+.timer {
+  flex: 1 1 120px;
+  padding: 0.7em 0.9em;
+  background: rgba(8, 18, 41, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+}
+.timer__label {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 0.75em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.timer__val {
+  font-size: 1.9em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.timer.is-zero .timer__val { color: var(--danger); }
+.status.is-paused .timer__val { opacity: 0.45; }
+.status__note { margin: 1.3em 0 0; color: var(--ink-muted); font-size: 0.9em; }
+/* на телефоне таблица должна целиком попадать в кадр: убираем лишние внутренние отступы */
+@media (max-width: 480px) {
+  .ptable th,
+  .ptable td { padding: 7px 6px; }
+}
+
+/* кнопки управления */
+.controls { display: flex; flex-wrap: wrap; gap: 10px; }
+.controls .btn { flex: 1 1 auto; }
+.btn[hidden] { display: none; }
+
+/* лента действий игроков */
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 10px;
+  max-height: 340px;
+  overflow-y: auto;
+  border-top: 1px dashed rgba(255, 255, 255, 0.12);
+}
+.feed__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 9px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+}
+.feed__item:last-child { border-bottom: 0; }
+.feed__time {
+  color: var(--ink-muted);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+.feed__text { flex: 1 1 180px; min-width: 0; }
+.feed__item.is-hidden .feed__text b { color: var(--gold); }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15em 0.6em;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.75em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge--admin { color: var(--gold); border-color: rgba(246, 198, 91, 0.5); }
+.badge--pub { color: var(--ice); border-color: rgba(143, 214, 255, 0.5); }
+.feed-empty { margin: 0; color: var(--ink-muted); }
+.feed__reveal {
+  padding: 0.3em 0.7em;
+  border-radius: 8px;
+  border: 1px solid rgba(143, 214, 255, 0.5);
+  background: rgba(143, 214, 255, 0.14);
+  color: var(--ice);
+  font-weight: 700;
+  font-size: 0.8em;
+  cursor: pointer;
+}
+.feed__reveal:hover { background: rgba(143, 214, 255, 0.25); }
+
+/* тикер раскрытых событий под сценой */
+.ticker {
+  border-top: 1px dashed rgba(255, 255, 255, 0.14);
+  padding-top: 10px;
+}
+.ticker__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  color: var(--ink-muted);
+  font-size: 0.95em;
+}
+.ticker__item { white-space: nowrap; }
+.ticker__item b { color: var(--ink); }
+
+/* ── Экран наблюдателя: сцены ────────────────────────────── */
+.stage {
+  display: grid;
+  grid-template-rows: [grow] 1fr [meta] auto;
+  gap: clamp(10px, 2vw, 18px);
+}
+.stage__frame {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(14px, 2.5vw, 26px);
+  min-height: clamp(240px, 38vh, 440px);
+  padding: clamp(18px, 3.5vw, 44px);
+  text-align: center;
+}
+.scene { width: 100%; max-width: 640px; }
+.scene[hidden] { display: none; }
+
+/* сцена-заставка (название игры + описание) */
+.cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 2vw, 18px);
+}
+.cover__kicker {
+  margin: 0;
+  color: var(--gold);
+  font-size: 0.85em;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.cover__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 6vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.12;
+}
+.cover__desc {
+  margin: 0;
+  max-width: 34em;
+  color: var(--ink-muted);
+  font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+}
+.rule {
+  width: min(300px, 60%);
+  height: 2px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+/* вступление с QR */
+.qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2vw, 20px);
+}
+.qr {
+  width: min(46vw, 230px);
+  height: auto;
+  border-radius: 18px;
+  background: #ffffff;
+  padding: clamp(6px, 1.5vw, 14px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.qr-note {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.05em;
+}
+.qr-note b { color: var(--ink); }
+
+/* глухой телефон: цепочка слов в один ряд, стрелки между карточками */
+.chain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.2vw, 10px);
+  align-items: center;
+}
+.chain__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: clamp(6px, 1.5vw, 12px);
+}
+.chain__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line);
+}
+.chain__who {
+  color: var(--ink-muted);
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.chain__word { font-size: 1.25em; font-weight: 700; }
+.chain__item.is-final { border-color: rgba(246, 198, 91, 0.6); }
+.chain__item.is-final .chain__word { color: var(--gold); }
+.chain__arrow { align-self: center; color: var(--ink-muted); font-size: 1.3em; }
+
+/* подарок или уголь: пары */
+.pairs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pairs__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  font-size: 1.05em;
+}
+.pairs__gift b { color: var(--gold); }
+.pairs__coal b { color: #b9c6db; }
+.pairs__from, .pairs__to { color: var(--ink-muted); }
+.pairs__gift, .pairs__coal { font-weight: 700; }
+
+/* угадай кто: кодовые имена и раскрытие */
+.who-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.who-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  font-size: 1.15em;
+}
+.who-row__code {
+  min-width: 7em;
+  text-align: center;
+  padding: 0.15em 0.7em;
+  border-radius: 999px;
+  background: rgba(143, 214, 255, 0.16);
+  border: 1px solid rgba(143, 214, 255, 0.4);
+  color: var(--ice);
+  font-weight: 700;
+}
+.who-row__arrow { color: var(--ink-muted); }
+.who-row__real { font-weight: 700; color: var(--gold); }
+
+/* итоги: пьедестал */
+.podium {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(8px, 1.6vw, 18px);
+}
+.podium__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 6.5em;
+}
+.podium__place { color: var(--ink-muted); font-size: 0.85em; font-weight: 700; }
+.podium__name { font-size: 1.1em; font-weight: 700; }
+.podium__score {
+  padding: 0.5em 0.9em;
+  border-radius: 12px;
+  background: rgba(246, 198, 91, 0.14);
+  border: 1px solid rgba(246, 198, 91, 0.45);
+  color: var(--gold);
+  font-size: clamp(1.4rem, 3.2vw, 2rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.podium__item.is-lead .podium__score {
+  background: rgba(246, 198, 91, 0.25);
+}
+.podium__bar {
+  width: 100%;
+  min-height: 6px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--gold), rgba(246, 198, 91, 0.25));
+  transform-origin: bottom;
+}
+.podium__item.is-lead .podium__bar { min-height: 56px; }
+
+/* ставки */
+.bets {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.bets__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+}
+.bets__num {
+  min-width: 3.2em;
+  padding: 0.2em 0.6em;
+  border-radius: 10px;
+  background: rgba(143, 214, 255, 0.14);
+  border: 1px solid rgba(143, 214, 255, 0.4);
+  color: var(--ice);
+  font-size: 1.35em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.bets__row--med {
+  border-color: rgba(246, 198, 91, 0.55);
+  background: rgba(246, 198, 91, 0.12);
+}
+.bets__row--med .bets__num { color: var(--gold); }
+.bets__who { color: var(--ink); font-size: 1.05em; }
+.bets__target {
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  font-weight: 800;
+  color: var(--gold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.bets__target-label {
+  color: var(--ink);
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+/* сапер: поле 6×6 */
+.mine-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: clamp(4px, 0.8vw, 8px);
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+}
+.cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: clamp(6px, 1vw, 10px);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-weight: 800;
+  font-size: clamp(1.2rem, 3.6vw, 1.9rem);
+  line-height: 1;
+}
+.cell--picked {
+  background: rgba(143, 214, 255, 0.22);
+  border-color: rgba(143, 214, 255, 0.55);
+  color: var(--ink);
+}
+.cell--boom {
+  background: rgba(255, 107, 107, 0.25);
+  border-color: rgba(255, 107, 107, 0.7);
+  color: #ffffff;
+}
+.cell--safe {
+  background: rgba(143, 217, 168, 0.2);
+  border-color: rgba(143, 217, 168, 0.55);
+  color: #dff5e6;
+}
+.mine-legend {
+  list-style: none;
+  margin: 1em 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  color: var(--ink);
+  font-size: 0.95em;
+}
+.mine-legend li { display: inline-flex; align-items: center; gap: 7px; }
+.swatch {
+  width: 1em;
+  height: 1em;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: inline-block;
+}
+.swatch--picked { background: rgba(143, 214, 255, 0.45); }
+.swatch--boom { background: rgba(255, 107, 107, 0.55); }
+.swatch--safe { background: rgba(143, 217, 168, 0.4); }
+
+/* хлопушки */
+.poppers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 22px);
+  max-width: 560px;
+}
+.popper {
+  width: clamp(44px, 10vw, 76px);
+  aspect-ratio: 2 / 3;
+  position: relative;
+}
+.popper__num {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 0.15em 0.6em;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg-deep);
+  font-weight: 800;
+  font-size: 0.95em;
+}
+.popper__body {
+  position: absolute;
+  inset: 45% 0 0 0;
+  border-radius: 8px 8px 14px 14px;
+  background: repeating-linear-gradient(-45deg, var(--pc1, #c0392b) 0 8px, var(--pc2, #f1c40f) 8px 16px);
+  border: 1px solid rgba(0, 0, 0, 0.35);
+}
+.popper__cap {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 0;
+  height: 45%;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #f5f2ea, #cfd6e4);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+.popper--boom .popper__cap {
+  animation: pop-cap 0.9s ease-out forwards;
+}
+.popper--boom .popper__body::before,
+.popper--boom .popper__body::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+@keyframes pop-cap {
+  0% { transform: translate(0, 0) rotate(0); }
+  100% { transform: translate(var(--cx, 26px), -46px) rotate(28deg); }
+}
+@keyframes pop-spark {
+  0% { transform: scale(0.4); opacity: 1; }
+  100% { transform: scale(1.6) translateY(-18px); opacity: 0; }
+}
+/* да или нет: две команды по три */
+.teams {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 2vw, 18px);
+  width: 100%;
+}
+.team {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+.team--yes { background: rgba(143, 217, 168, 0.1); border-color: rgba(143, 217, 168, 0.45); }
+.team--no { background: rgba(255, 107, 107, 0.1); border-color: rgba(255, 107, 107, 0.45); }
+.team__label {
+  margin: 0;
+  font-size: 1.1em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.team--yes .team__label { color: #8fd9a8; }
+.team--no .team__label { color: #ffb4ab; }
+.team__members {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.member {
+  padding: 0.35em 0.85em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--line);
+  font-weight: 700;
+}
+.member--knower {
+  background: rgba(246, 198, 91, 0.18);
+  border-color: rgba(246, 198, 91, 0.55);
+  color: var(--gold);
+}
+
+/* да или нет: круг игры */
+.venn {
+  position: relative;
+  width: min(70vw, 300px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+.venn__circle {
+  position: absolute;
+  top: 0;
+  bottom: 50%;
+  width: 62%;
+  left: 0;
+  border-radius: 999px 999px 0 0;
+  background: rgba(143, 217, 168, 0.16);
+  border: 2px solid rgba(143, 217, 168, 0.6);
+  border-bottom: 0;
+}
+.venn__circle--no {
+  left: auto;
+  right: 0;
+  background: rgba(255, 107, 107, 0.16);
+  border-color: rgba(255, 107, 107, 0.6);
+}
+.venn__labels {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  padding-top: 12px;
+}
+.venn__side {
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.2em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.venn__side--yes { color: #8fd9a8; }
+.venn__side--no { color: #ffb4ab; }
+.venn__hint {
+  margin: 1em 0 0;
+  color: var(--ink);
+  font-size: 1em;
+}
+
+/* подсказка «что делает админ» на сценах */
+.scene-tip {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1em;
+}
+.scene-tip b { color: var(--ink); }
+
+/* шаги анимации внутри сцен */
+.step { animation: rise 0.5s ease both; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.is-odd { animation-delay: 0.25s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
-  @keyframes glow { 0%, 100% { box-shadow: 0 0 26px rgba(124,92,255,.28); } 50% { box-shadow: 0 0 54px rgba(124,92,255,.5); } }
-  .title {
-    text-align: center; font-size: clamp(1.7rem, 7.5vw, 2.4rem); font-weight: 800; letter-spacing: .04em;
-    background: linear-gradient(90deg, #a78bfa, #22d3ee);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .subtitle { text-align: center; color: #9aa0b5; font-size: clamp(.9rem, 3.6vw, 1rem); margin: 10px auto 26px; max-width: 34ch; line-height: 1.5; }
-
-  .card {
-    background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.09);
-    border-radius: 22px; padding: clamp(18px, 5vw, 26px); backdrop-filter: blur(10px);
-  }
-  .field-label { display: block; font-size: .85rem; color: #9aa0b5; margin-bottom: 8px; font-weight: 600; letter-spacing: .02em; }
-  input {
-    width: 100%; height: 54px; border-radius: 14px;
-    border: 1.5px solid rgba(255,255,255,.14); background: rgba(10,12,26,.65);
-    color: #f1f2f8; font-size: 16px; padding: 0 16px; outline: none;
-    transition: border-color .2s, box-shadow .2s; font-family: inherit;
-  }
-  input::placeholder { color: #5d6479; }
-  input:focus { border-color: #7c5cff; box-shadow: 0 0 0 4px rgba(124,92,255,.18); }
-  .error { color: #fb7185; font-size: .85rem; margin-top: 8px; min-height: 1.1em; }
-  .hidden { display: none !important; }
-
-  .btn {
-    width: 100%; height: 54px; border: none; border-radius: 14px;
-    font-size: 1.02rem; font-weight: 700; color: #fff; cursor: pointer; font-family: inherit;
-    background: linear-gradient(135deg, #7c5cff, #4f46e5);
-    box-shadow: 0 8px 24px rgba(99,76,255,.35);
-    transition: transform .12s, box-shadow .2s, opacity .2s; touch-action: manipulation;
-  }
-  .btn:active { transform: scale(.975); }
-  .btn.ghost { background: transparent; border: 1.5px solid rgba(255,255,255,.18); color: #c3c8da; box-shadow: none; height: 48px; }
-  #btn-play { margin-top: 14px; }
-
-  .env { text-align:center; margin-top: auto; padding-top: 26px; color: #6b7186; font-size: .8rem; }
-  .env .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: #6b7186; }
-  .env.tg .dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
-
-  /* ── Экран 2: ожидание ── */
-  .wait-head { text-align: center; margin-top: clamp(8px, 4vh, 34px); }
-  .dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
-  .dots span { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #7c5cff, #22d3ee); animation: bounce 1.2s infinite; }
-  .dots span:nth-child(2) { animation-delay: .15s; }
-  .dots span:nth-child(3) { animation-delay: .3s; }
-  @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .55; } 30% { transform: translateY(-9px); opacity: 1; } }
-  .wait-title { font-size: clamp(1.25rem, 5.5vw, 1.55rem); font-weight: 800; }
-  .counter { margin: 14px auto 6px; font-size: .95rem; color: #9aa0b5; }
-  .counter b { color: #f1f2f8; font-size: 1.25rem; }
-  .progress { width: min(240px, 70%); height: 6px; border-radius: 99px; background: rgba(255,255,255,.09); margin: 8px auto 22px; overflow: hidden; }
-  .progress i { display: block; height: 100%; width: 25%; border-radius: 99px; background: linear-gradient(90deg, #7c5cff, #22d3ee); transition: width .5s ease; }
-
-  .players { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-  .player, .slot {
-    display: flex; align-items: center; gap: 12px;
-    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
-    border-radius: 16px; padding: 12px 14px;
-  }
-  .player.new { animation: pop-in .45s ease both; border-color: rgba(52,211,153,.45); }
-  @keyframes pop-in { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
-  .avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.05rem; color: #fff; flex: none; }
-  .g0 { background: linear-gradient(135deg, #7c5cff, #22d3ee); }
-  .g1 { background: linear-gradient(135deg, #f472b6, #fb923c); }
-  .g2 { background: linear-gradient(135deg, #34d399, #0ea5e9); }
-  .g3 { background: linear-gradient(135deg, #fbbf24, #f43f5e); }
-  .g4 { background: linear-gradient(135deg, #a78bfa, #ec4899); }
-  .g5 { background: linear-gradient(135deg, #38bdf8, #818cf8); }
-  .pinfo { flex: 1; min-width: 0; }
-  .pname { font-weight: 700; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pstatus { font-size: .8rem; color: #9aa0b5; margin-top: 2px; }
-  .pstatus.joined { color: #34d399; }
-  .badge {
-    flex: none; font-size: .72rem; font-weight: 700; letter-spacing: .04em; padding: 5px 10px;
-    border-radius: 99px; background: rgba(124,92,255,.2); color: #b8a5ff; border: 1px solid rgba(124,92,255,.4);
-  }
-  .slot { border-style: dashed; border-color: rgba(255,255,255,.16); background: rgba(255,255,255,.02); opacity: .75; }
-  .slot .avatar { background: rgba(255,255,255,.05); border: 1.5px dashed rgba(255,255,255,.22); color: #5d6479; animation: slotpulse 2s infinite; }
-  @keyframes slotpulse { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
-  .sname { color: #6b7186; font-size: .9rem; }
-
-  .wait-status { text-align: center; color: #c3c8da; font-size: .95rem; margin: 20px 0 6px; min-height: 1.4em; }
-  .wait-hint { text-align: center; color: #6b7186; font-size: .8rem; margin-bottom: 18px; line-height: 1.5; }
-  #btn-leave { margin-top: auto; }
-
-  /* ── обратный отсчёт ── */
-  .overlay {
-    position: fixed; inset: 0; z-index: 50;
-    background: rgba(10,12,26,.88); backdrop-filter: blur(8px);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .count {
-    font-size: clamp(5rem, 28vw, 9rem); font-weight: 900;
-    background: linear-gradient(135deg, #a78bfa, #22d3ee);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    animation: countpop .8s ease both;
-  }
-  @keyframes countpop { 0% { transform: scale(1.6); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 100% { transform: scale(.92); opacity: .9; } }
-
-  /* ── Экран 3: команда собрана ── */
-  .start-wrap { text-align: center; margin-top: clamp(10px, 5vh, 40px); display: flex; flex-direction: column; flex: 1; }
-  .party { font-size: clamp(56px, 18vw, 84px); animation: cheer 1.6s ease-in-out infinite; }
-  @keyframes cheer { 0%, 100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(6deg) scale(1.08); } }
-  .start-title { font-size: clamp(1.4rem, 6.5vw, 1.9rem); font-weight: 800; margin-top: 12px; }
-  .start-sub { color: #9aa0b5; margin: 10px auto 24px; max-width: 32ch; line-height: 1.55; font-size: .95rem; }
-  .team { text-align: left; }
-  #btn-home { margin-top: auto; }
+}
 </style>
 </head>
 <body>
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
 
-  <div class="app">
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.9-5 4.7 1.3 6.7L12 17.8 6 20.9l1.3-6.7-5-4.7 6.8-.9z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.1 9.1 1 12c1.1 2.9 5.5 7 11 7s9.9-4.1 11-7c-1.1-2.9-5.5-7-11-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></symbol>
+</svg>
 
-    <!-- Экран 1: вход -->
-    <section id="screen-login" class="screen active">
-      <div class="logo">🎲</div>
-      <h1 class="title">МИНИ-ИГРА</h1>
-      <p class="subtitle">Соберите компанию друзей и играйте прямо в Telegram</p>
-      <div class="card">
-        <label class="field-label" for="name-input">Ваше имя</label>
-        <input id="name-input" maxlength="20" placeholder="Например, Алексей" autocomplete="off" spellcheck="false">
-        <div id="error" class="error hidden"></div>
-        <button id="btn-play" class="btn" type="button">Играть</button>
-      </div>
-      <p id="env" class="env"><span class="dot"></span><span id="env-text"></span></p>
-    </section>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="garland" id="garland" aria-hidden="true"></div>
 
-    <!-- Экран 2: ожидание игроков -->
-    <section id="screen-waiting" class="screen">
-      <div class="wait-head">
-        <div class="dots"><span></span><span></span><span></span></div>
-        <h2 class="wait-title">Ожидание игроков</h2>
-        <p class="counter"><b id="p-count">1</b> из <span id="p-need">4</span></p>
-        <div class="progress"><i id="p-bar"></i></div>
-      </div>
-      <ul id="players" class="players"></ul>
-      <p id="wait-status" class="wait-status"></p>
-      <p class="wait-hint">Отправьте друзьям ссылку на это приложение — как только соберутся все игроки, игра начнётся автоматически</p>
-      <button id="btn-leave" class="btn ghost" type="button">Выйти из очереди</button>
-    </section>
-
-    <!-- Экран 3: команда собрана -->
-    <section id="screen-start" class="screen">
-      <div class="start-wrap">
-        <div class="party">🎉</div>
-        <h2 class="start-title">Команда собрана!</h2>
-        <p class="start-sub">Все игроки на месте. Игровой процесс появится на следующем этапе разработки</p>
-        <ul id="team" class="players team"></ul>
-        <button id="btn-home" class="btn" type="button">На главную</button>
-      </div>
-    </section>
-
+<header class="top">
+  <a class="brand" href="#/">
+    <span class="brand__badge">2027</span>
+    <span>Новогодняя игра</span>
+  </a>
+  <div class="session" id="session" hidden>
+    <span class="session__role" id="session-role"></span>
+    <span class="session__name" id="session-name"></span>
+    <button class="btn btn--ghost btn--sm" id="logout-top" type="button">Выйти</button>
   </div>
+</header>
 
-  <!-- Обратный отсчёт -->
-  <div id="overlay" class="overlay hidden"><div id="count-num" class="count">3</div></div>
+<main>
+  <noscript><p class="noscript">Для входа на сайт включите JavaScript в настройках браузера.</p></noscript>
+  <!-- Главная: выбор роли -->
+  <section class="view" data-view="home">
+    <div class="hero">
+      <p class="eyebrow">Игра проходит в Telegram · сайт показывает её ход</p>
+      <h1 class="hero__title" tabindex="-1">Новогодняя игра <span class="hero__year">2027</span></h1>
+      <p class="hero__lead">Админ ведёт игру, наблюдатели следят за её ходом. Выберите роль и войдите — ход игры будет отображаться на этом сайте.</p>
+      <p class="countdown" id="countdown">До Нового года</p>
+    </div>
+
+    <div class="roles">
+      <a class="role role--admin" href="#/login/admin">
+        <span class="role__icon"><svg class="icon" width="26" height="26" aria-hidden="true"><use href="#i-star"></use></svg></span>
+        <span class="role__title">Админ</span>
+        <span class="role__text">Ведущий игры. Входит по логину и паролю.</span>
+        <span class="role__cta">Войти как админ</span>
+      </a>
+      <a class="role role--watcher" href="#/login/watcher">
+        <span class="role__icon"><svg class="icon" width="26" height="26" aria-hidden="true"><use href="#i-eye"></use></svg></span>
+        <span class="role__title">Наблюдатель</span>
+        <span class="role__text">Следит за ходом игры. Входит по коду игры, пароль не нужен.</span>
+        <span class="role__cta">Войти как наблюдатель</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Вход: админ -->
+  <section class="view" data-view="login" hidden>
+    <div class="panel-col">
+      <a class="back" href="#/"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>На главную</a>
+
+      <div class="panel panel--admin" id="panel-admin" hidden>
+        <span class="panel__icon"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg></span>
+        <h2 class="panel__title" tabindex="-1">Вход для админа</h2>
+        <p class="panel__sub">Введите логин и пароль ведущего игры.</p>
+        <form id="form-admin" novalidate>
+          <div class="field">
+            <label for="admin-login">Логин</label>
+            <input id="admin-login" name="login" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required minlength="3" placeholder="Ваш логин">
+          </div>
+          <div class="field">
+            <label for="admin-password">Пароль</label>
+            <div class="field__wrap">
+              <input id="admin-password" name="password" type="password" autocomplete="current-password" required minlength="4">
+              <button class="field__toggle" type="button" data-toggle="admin-password" aria-controls="admin-password">Показать</button>
+            </div>
+          </div>
+          <p class="form-msg" role="alert" hidden></p>
+          <button class="btn btn--primary" type="submit"><span class="btn__label">Войти</span></button>
+        </form>
+        <p class="demo">Демо-доступ: логин <code>admin</code>, пароль <code>2027</code></p>
+      </div>
+
+      <div class="panel panel--watcher" id="panel-watcher" hidden>
+        <span class="panel__icon"><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg></span>
+        <h2 class="panel__title" tabindex="-1">Вход для наблюдателя</h2>
+        <p class="panel__sub">Введите код игры — его даст админ или бот в Telegram.</p>
+        <form id="form-watcher" novalidate>
+          <div class="field">
+            <label for="watcher-code">Код игры</label>
+            <input id="watcher-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required minlength="3" maxlength="12" placeholder="Например, NY2027">
+          </div>
+          <div class="field">
+            <label for="watcher-name">Ваше имя <span class="opt">(необязательно)</span></label>
+            <input id="watcher-name" name="name" type="text" autocomplete="nickname" maxlength="30" placeholder="Как к вам обращаться?">
+          </div>
+          <p class="form-msg" role="alert" hidden></p>
+          <button class="btn btn--primary" type="submit"><span class="btn__label">Войти</span></button>
+        </form>
+        <p class="demo">Демо-доступ: код игры <code>NY2027</code></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Экран после входа -->
+  <section class="view" data-view="lobby" hidden>
+    <!-- Наблюдатель: сцены, которыми управляет админ -->
+    <div class="stage" id="stage">
+      <div class="stage__frame">
+        <!-- 1. Вступление: QR -->
+        <div class="scene" data-scene="1">
+          <div class="qr-wrap">
+            <p class="cover__kicker">Вступление</p>
+            <svg class="qr" viewBox="0 0 25 25" role="img" aria-label="QR-код на Telegram-бот"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM16 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM15 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM0 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM14 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM24 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM18 12h1v1h-1zM24 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM7 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM23 13h1v1h-1zM0 14h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM0 15h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM23 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM11 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1z" fill="#0e1a30" shape-rendering="crispEdges"/></svg>
+            <p class="qr-note">Наведите камеру на QR-код<br>и присоединяйтесь к игре в <b>Telegram</b></p>
+          </div>
+        </div>
+
+        <!-- 2. Вступление: название игры и описание -->
+        <div class="scene" data-scene="2" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Вступление</p>
+            <h2 class="cover__title">Новогодняя игра 2027</h2>
+            <hr class="rule">
+            <p class="cover__desc">Семь игр, шесть игроков и один Telegram-бот. Заходите в чат, отмечайтесь у бота — и следите за ходом вечера на этом экране. Победителя объявим в финале!</p>
+          </div>
+        </div>
+
+        <!-- 3. Глухой телефон: заставка -->
+        <div class="scene" data-scene="3" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 1</p>
+            <h2 class="cover__title">Глухой телефон</h2>
+            <hr class="rule">
+            <p class="cover__desc">Ведущий загадывает слово и передаёт его по цепочке — шёпотом, жестами или описанием. Каждый игрок передаёт слово следующему, а в конце сравниваем, что услышали.</p>
+          </div>
+        </div>
+
+        <!-- 4. Глухой телефон: фон -->
+        <div class="scene" data-scene="4" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 1 · идёт</p>
+            <h2 class="cover__title">Глухой телефон</h2>
+            <hr class="rule">
+            <p class="scene-tip">Игроки передают слово по цепочке в Telegram.<br>Убедитесь, что никто не подглядывает!</p>
+          </div>
+        </div>
+
+        <!-- 5. Глухой телефон: итоги -->
+        <div class="scene" data-scene="5" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 1 · итоги</p>
+            <h2 class="cover__title">Глухой телефон</h2>
+            <ul class="chain" id="chain">
+              <li class="chain__row">
+                <span class="chain__item is-final step"><span class="chain__who">Загадано</span><span class="chain__word">Снегурочка</span></span>
+                <span class="chain__arrow" aria-hidden="true">→</span>
+                <span class="chain__item step"><span class="chain__who">Аня передала</span><span class="chain__word">Снежная баба</span></span>
+                <span class="chain__arrow" aria-hidden="true">→</span>
+                <span class="chain__item step"><span class="chain__who">Борис передал</span><span class="chain__word">Снеговик</span></span>
+              </li>
+              <li class="chain__row">
+                <span class="chain__arrow chain__arrow--down" aria-hidden="true">↓</span>
+              </li>
+              <li class="chain__row">
+                <span class="chain__item step"><span class="chain__who">Вера передала</span><span class="chain__word">Дед Мороз</span></span>
+                <span class="chain__arrow" aria-hidden="true">→</span>
+                <span class="chain__item step"><span class="chain__who">Гоша передал</span><span class="chain__word">Огоньки</span></span>
+                <span class="chain__arrow" aria-hidden="true">→</span>
+                <span class="chain__item step"><span class="chain__who">Даша передала</span><span class="chain__word">Мороз и солнце</span></span>
+              </li>
+            </ul>
+            <p class="scene-tip">Правильное слово написали <b>трое — Вера, Гоша и Женя</b>: по +2 каждому.</p>
+          </div>
+        </div>
+
+        <!-- 6. Подарок или уголь: заставка -->
+        <div class="scene" data-scene="6" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 2</p>
+            <h2 class="cover__title">Подарок или уголь</h2>
+            <hr class="rule">
+            <p class="cover__desc">Каждый тайно выбирает, кому подарить подарок, а кому — уголёк. Потом выясняем, кто оказался «хорошим мальчиком», а кто получил уголь в прямом смысле.</p>
+          </div>
+        </div>
+
+        <!-- 7. Подарок или уголь: фон -->
+        <div class="scene" data-scene="7" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 2 · идёт</p>
+            <h2 class="cover__title">Подарок или уголь</h2>
+            <hr class="rule">
+            <p class="scene-tip">Игроки делают выбор в Telegram.<br>Подарок приносит очки, уголь — отнимает.</p>
+          </div>
+        </div>
+
+        <!-- 8. Подарок или уголь: итоги -->
+        <div class="scene" data-scene="8" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 2 · итоги</p>
+            <h2 class="cover__title">Подарок или уголь</h2>
+            <ul class="pairs">
+              <li class="pairs__row step"><span class="pairs__from">Аня →</span><span class="pairs__to">Вере</span><span class="pairs__gift">🎁 подарок</span></li>
+              <li class="pairs__row step is-odd"><span class="pairs__from">Борис →</span><span class="pairs__to">Гоше</span><span class="pairs__coal">⛏ уголь</span></li>
+              <li class="pairs__row step"><span class="pairs__from">Вера →</span><span class="pairs__to">Ане</span><span class="pairs__gift">🎁 подарок</span></li>
+              <li class="pairs__row step is-odd"><span class="pairs__from">Гоша →</span><span class="pairs__to">Даше</span><span class="pairs__gift">🎁 подарок</span></li>
+              <li class="pairs__row step"><span class="pairs__from">Даша →</span><span class="pairs__to">Борису</span><span class="pairs__coal">⛏ уголь</span></li>
+              <li class="pairs__row step is-odd"><span class="pairs__from">Женя →</span><span class="pairs__to">Борису</span><span class="pairs__coal">⛏ уголь</span></li>
+            </ul>
+            <p class="scene-tip">Борису досталось <b>2 угля — +1</b>; подарки принесли по <b>+1</b> и дарителю, и получателю.</p>
+          </div>
+        </div>
+
+        <!-- 9. Угадай кто: заставка -->
+        <div class="scene" data-scene="9" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 3</p>
+            <h2 class="cover__title">Угадай кто</h2>
+            <hr class="rule">
+            <p class="cover__desc">Каждый игрок получает кодовое имя и отвечает на вопросы «да / нет / наверное». Остальные угадывают, кто скрывается за ником. Довыясняем имена в конце!</p>
+          </div>
+        </div>
+
+        <!-- 10. Угадай кто: фон -->
+        <div class="scene" data-scene="10" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 3 · идёт</p>
+            <h2 class="cover__title">Угадай кто</h2>
+            <hr class="rule">
+            <p class="scene-tip">Игроки отвечают на вопросы в Telegram.<br>Вопросы задают по очереди.</p>
+          </div>
+        </div>
+
+        <!-- 11. Угадай кто: раскрытие + итоги 3 игр -->
+        <div class="scene" data-scene="11" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 3 · итоги</p>
+            <h2 class="cover__title">Угадай кто</h2>
+            <ul class="who-list">
+              <li class="who-row step"><span class="who-row__code">Мороз</span><span class="who-row__arrow">→</span><span class="who-row__real">Аня</span></li>
+              <li class="who-row step is-odd"><span class="who-row__code">Иглу</span><span class="who-row__arrow">→</span><span class="who-row__real">Борис</span></li>
+              <li class="who-row step"><span class="who-row__code">Сосиска</span><span class="who-row__arrow">→</span><span class="who-row__real">Вера</span></li>
+              <li class="who-row step is-odd"><span class="who-row__code">Тёплый</span><span class="who-row__arrow">→</span><span class="who-row__real">Гоша</span></li>
+              <li class="who-row step"><span class="who-row__code">Зимний</span><span class="who-row__arrow">→</span><span class="who-row__real">Даша</span></li>
+              <li class="who-row step is-odd"><span class="who-row__code">Комет</span><span class="who-row__arrow">→</span><span class="who-row__real">Женя</span></li>
+            </ul>
+            <hr class="rule">
+            <p class="scene-tip">Совпали <b>4 из 6</b>: Вера, Гоша, Даша и Женя — по +1 за совпадение.</p>
+          </div>
+        </div>
+
+        <!-- 12. Промежуточные итоги -->
+        <div class="scene" data-scene="12" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Промежуточные итоги</p>
+            <h2 class="cover__title">После трёх игр</h2>
+            <ul class="podium">
+              <li class="podium__item is-lead step"><span class="podium__place">1 место</span><span class="podium__name">Вера</span><span class="podium__score">5</span><span class="podium__bar"></span></li>
+              <li class="podium__item is-lead step is-odd"><span class="podium__place">2 место</span><span class="podium__name">Гоша</span><span class="podium__score">5</span><span class="podium__bar"></span></li>
+              <li class="podium__item step"><span class="podium__place">3 место</span><span class="podium__name">Аня</span><span class="podium__score">2</span><span class="podium__bar"></span></li>
+              <li class="podium__item step is-odd"><span class="podium__place">4 место</span><span class="podium__name">Женя</span><span class="podium__score">2</span><span class="podium__bar"></span></li>
+              <li class="podium__item step"><span class="podium__place">5 место</span><span class="podium__name">Даша</span><span class="podium__score">1</span><span class="podium__bar"></span></li>
+              <li class="podium__item step is-odd"><span class="podium__place">6 место</span><span class="podium__name">Борис</span><span class="podium__score">0</span><span class="podium__bar"></span></li>
+            </ul>
+            <p class="scene-tip">Впереди ещё четыре игры — всё может измениться!</p>
+          </div>
+        </div>
+
+        <!-- 13. Ставки: заставка -->
+        <div class="scene" data-scene="13" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 4</p>
+            <h2 class="cover__title">Ставки</h2>
+            <hr class="rule">
+            <p class="cover__desc">Ведущий загадывает число, а игроки ставят на то, что угадают его ближе всех. Чем ближе ставка — тем больше очков. Число узнаем вместе со всеми!</p>
+          </div>
+        </div>
+
+        <!-- 14. Ставки: случайное число -->
+        <div class="scene" data-scene="14" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 4 · идёт</p>
+            <h2 class="cover__title">Ставки</h2>
+            <p class="bets__target-label">Случайное число</p>
+            <p class="bets__target">47</p>
+            <p class="scene-tip">Игроки делают ставки от 1 до 100.<br>Цель — оказаться ближе всех к медиане ряда.</p>
+          </div>
+        </div>
+
+        <!-- 15. Ставки: все числа -->
+        <div class="scene" data-scene="15" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 4 · итоги</p>
+            <h2 class="cover__title">Ставки</h2>
+            <ul class="bets">
+              <li class="bets__row step"><span class="bets__num">62</span><span class="bets__who">Аня</span></li>
+              <li class="bets__row step is-odd bets__row--med"><span class="bets__num">50</span><span class="bets__who">Борис</span></li>
+              <li class="bets__row step"><span class="bets__num">33</span><span class="bets__who">Вера</span></li>
+              <li class="bets__row step is-odd"><span class="bets__num">71</span><span class="bets__who">Гоша</span></li>
+              <li class="bets__row step"><span class="bets__num">44</span><span class="bets__who">Даша</span></li>
+              <li class="bets__row step is-odd"><span class="bets__num">55</span><span class="bets__who">Женя</span></li>
+            </ul>
+            <p class="scene-tip">Ряд: <b>33 · 44 · 47 · 50 · 55 · 62 · 71</b>. Медиана — <b>50</b>, Борис +2; 44 и 62 — вторые крайние, +1; 33 и 71 — крайние, −1.</p>
+          </div>
+        </div>
+
+        <!-- 16. Сапер: заставка -->
+        <div class="scene" data-scene="16" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 5</p>
+            <h2 class="cover__title">Сапер</h2>
+            <hr class="rule">
+            <p class="cover__desc">Поле 6 на 6 клеток, под несколькими — мины. Игроки по очереди выбирают клетки: если мина — очки сгорают, если нет — растут. Дойдёшь до конца — получишь бонус.</p>
+          </div>
+        </div>
+
+        <!-- 17. Сапер: первая фаза -->
+        <div class="scene" data-scene="17" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 5 · фаза 1</p>
+            <h2 class="cover__title">Сапер</h2>
+            <div class="mine-grid" id="mine-grid-1">
+              <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+              <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+              <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+              <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+              <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+              <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+            </div>
+            <ul class="mine-legend">
+              <li><span class="swatch"></span> не открыта</li>
+              <li><span class="swatch swatch--picked"></span> выбрана игроком</li>
+              <li><span class="swatch swatch--boom"></span> мина</li>
+              <li><span class="swatch swatch--safe"></span> безопасно</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 18. Сапер: вторая фаза -->
+        <div class="scene" data-scene="18" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 5 · фаза 2</p>
+            <h2 class="cover__title">Сапер</h2>
+            <div class="mine-grid" id="mine-grid-2">
+              <div class="cell"></div><div class="cell cell--picked"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+              <div class="cell"></div><div class="cell"></div><div class="cell cell--picked"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+              <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell cell--picked"></div><div class="cell"></div><div class="cell"></div>
+              <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell cell--picked"></div>
+              <div class="cell cell--picked"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+              <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell cell--picked"></div><div class="cell"></div><div class="cell"></div>
+            </div>
+            <ul class="mine-legend">
+              <li><span class="swatch swatch--picked"></span> выбрали игроки</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 19. Сапер: финал -->
+        <div class="scene" data-scene="19" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 5 · финал</p>
+            <h2 class="cover__title">Сапер</h2>
+            <div class="mine-grid" id="mine-grid-3">
+              <div class="cell"></div><div class="cell cell--picked cell--boom">✕</div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+              <div class="cell"></div><div class="cell"></div><div class="cell cell--picked cell--safe">✓</div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+              <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell cell--picked cell--boom">✕</div><div class="cell"></div><div class="cell"></div>
+              <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell cell--picked cell--safe">✓</div>
+              <div class="cell cell--picked cell--safe">✓</div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+              <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell cell--picked cell--boom">✕</div><div class="cell"></div><div class="cell"></div>
+            </div>
+            <ul class="mine-legend">
+              <li><span class="swatch swatch--boom"></span> мина</li>
+              <li><span class="swatch swatch--safe"></span> безопасно</li>
+            </ul>
+            <p class="scene-tip">Аня подорвалась на мине <b>Бориса</b> (−1/+1), Гоша — на мине <b>Дашы</b> (−1/+1), Женя — <b>на своей</b> (+2).</p>
+          </div>
+        </div>
+
+        <!-- 20. Хлопушки: заставка -->
+        <div class="scene" data-scene="20" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 6</p>
+            <h2 class="cover__title">Хлопушка из 6 комнат</h2>
+            <hr class="rule">
+            <p class="cover__desc">Каждый игрок выбирает одну из 6 хлопушек для другого игрока, затем — одну из своих. Чётное число выборов обезвреживает хлопушку: выбравшие её получают +1.</p>
+          </div>
+        </div>
+
+        <!-- 21. Хлопушки: фон -->
+        <div class="scene" data-scene="21" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 6 · идёт</p>
+            <h2 class="cover__title">Хлопушка из 6 комнат</h2>
+            <div class="poppers">
+              <div class="popper"><span class="popper__num">1</span><span class="popper__cap"></span><span class="popper__body" style="--pc1:#c0392b;--pc2:#f1c40f"></span></div>
+              <div class="popper"><span class="popper__num">2</span><span class="popper__cap"></span><span class="popper__body" style="--pc1:#16a085;--pc2:#fff"></span></div>
+              <div class="popper"><span class="popper__num">3</span><span class="popper__cap"></span><span class="popper__body" style="--pc1:#8e44ad;--pc2:#f5f2ea"></span></div>
+              <div class="popper"><span class="popper__num">4</span><span class="popper__cap"></span><span class="popper__body" style="--pc1:#2980b9;--pc2:#f1c40f"></span></div>
+              <div class="popper"><span class="popper__num">5</span><span class="popper__cap"></span><span class="popper__body" style="--pc1:#d35400;--pc2:#fff"></span></div>
+              <div class="popper"><span class="popper__num">6</span><span class="popper__cap"></span><span class="popper__body" style="--pc1:#2c3e50;--pc2:#f5f2ea"></span></div>
+            </div>
+            <p class="scene-tip">Игроки дарят хлопушки друг другу и выбирают свою.<br>Итог — по количеству выборов каждой.</p>
+          </div>
+        </div>
+
+        <!-- 22. Хлопушки: взрыв -->
+        <div class="scene" data-scene="22" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 6 · итоги</p>
+            <h2 class="cover__title">Хлопушка из 6 комнат</h2>
+            <ul class="pairs">
+              <li class="pairs__row step"><span class="pairs__from">Аня и Борис</span><span class="pairs__to">выбрали №3</span><span class="pairs__gift">🎁 +1 каждому</span></li>
+              <li class="pairs__row step is-odd"><span class="pairs__from">Вера и Даша</span><span class="pairs__to">выбрали №5</span><span class="pairs__gift">🎁 +1 каждой</span></li>
+              <li class="pairs__row step"><span class="pairs__from">Гоша выбрал №1</span><span class="pairs__to">и Женя №2</span><span class="pairs__coal">⛏ без очков</span></li>
+            </ul>
+            <p class="scene-tip">Хлопушки №3 и №5 выбрали по <b>двое</b> — обезврежены, выбравшие получают +1; №1 и №2 — по одному разу, заряжены.</p>
+          </div>
+        </div>
+
+        <!-- 23. Да или нет: заставка -->
+        <div class="scene" data-scene="23" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 7</p>
+            <h2 class="cover__title">Да или нет</h2>
+            <hr class="rule">
+            <p class="cover__desc">Игроки делятся на тройки: один знает слово, двое других — нет. Угадывающие задают по два вопроса и отвечают, что за слово, или передают ход. Угадавший получает +1; если никто — знающий получает +2.</p>
+          </div>
+        </div>
+
+        <!-- 24. Да или нет: деление на команды -->
+        <div class="scene" data-scene="24" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 7 · тройки</p>
+            <h2 class="cover__title">Да или нет</h2>
+            <div class="teams">
+              <div class="team team--yes">
+                <p class="team__label">Тройка 1 · слово знает Женя</p>
+                <p class="team__members"><span class="member">Аня</span><span class="member">Борис</span><span class="member member--knower">Женя</span></p>
+              </div>
+              <div class="team team--no">
+                <p class="team__label">Тройка 2 · слово знает Вера</p>
+                <p class="team__members"><span class="member">Гоша</span><span class="member">Даша</span><span class="member member--knower">Вера</span></p>
+              </div>
+            </div>
+            <p class="scene-tip">Угадывающие задают по два вопроса и отвечают, что за слово, или передают ход.</p>
+          </div>
+        </div>
+
+        <!-- 25. Да или нет: круг игры -->
+        <div class="scene" data-scene="25" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Игра 7 · идёт</p>
+            <h2 class="cover__title">Да или нет</h2>
+            <div class="venn">
+              <span class="venn__circle venn__circle--yes"></span>
+              <span class="venn__circle venn__circle--no"></span>
+              <span class="venn__labels"><span class="venn__side venn__side--yes">Да</span><span class="venn__side venn__side--no">Нет</span></span>
+            </div>
+            <p class="venn__hint">Отвечайте, не выходя за свой круг!</p>
+          </div>
+        </div>
+
+        <!-- 26. Финал -->
+        <div class="scene" data-scene="26" hidden>
+          <div class="cover">
+            <p class="cover__kicker">Финал</p>
+            <h2 class="cover__title">Победитель вечера</h2>
+            <ul class="podium">
+              <li class="podium__item is-lead step"><span class="podium__place">1 место</span><span class="podium__name">Женя</span><span class="podium__score">6</span><span class="podium__bar"></span></li>
+              <li class="podium__item is-lead step is-odd"><span class="podium__place">2 место</span><span class="podium__name">Вера</span><span class="podium__score">5</span><span class="podium__bar"></span></li>
+              <li class="podium__item is-lead step"><span class="podium__place">3 место</span><span class="podium__name">Даша</span><span class="podium__score">5</span><span class="podium__bar"></span></li>
+              <li class="podium__item step"><span class="podium__place">4 место</span><span class="podium__name">Борис</span><span class="podium__score">4</span><span class="podium__bar"></span></li>
+              <li class="podium__item step is-odd"><span class="podium__place">5 место</span><span class="podium__name">Аня</span><span class="podium__score">3</span><span class="podium__bar"></span></li>
+              <li class="podium__item step"><span class="podium__place">6 место</span><span class="podium__name">Гоша</span><span class="podium__score">3</span><span class="podium__bar"></span></li>
+            </ul>
+            <p class="scene-tip">Спасибо за игру! С Новым 2027 годом!</p>
+          </div>
+        </div>
+      </div>
+      <p class="stage__meta" id="stage-meta">Сцена 1 из 26</p>
+      <div class="ticker" id="ticker">
+        <ul class="ticker__list" id="ticker-list" aria-live="polite"></ul>
+      </div>
+    </div>
+
+    <!-- Панель админа: слева таблица и игры, справа текущая игра и лента -->
+    <div class="admin" id="admin-panel" hidden>
+      <section class="panel admin__side">
+        <div class="table-wrap">
+          <h2 class="card__title">Участники и очки</h2>
+          <p class="card__hint">Очки за прошедшие раунды. «—» значит, что раунд ещё не сыгран.</p>
+          <table class="ptable" id="ptable">
+            <thead><tr id="ptable-head"></tr></thead>
+            <tbody id="ptable-body"></tbody>
+          </table>
+          <p class="table-legend" id="table-legend">Раунд 2 идёт сейчас — очки за него будут добавлены по окончании. Итого считается по завершённым раундам.</p>
+        </div>
+        <div class="panel games-card">
+          <div class="game-block">
+            <p class="game-block__label">Текущая игра</p>
+            <h3 class="game-block__name" id="game-now-name"></h3>
+            <p class="game-block__desc" id="game-now-desc"></p>
+          </div>
+          <div class="game-block">
+            <p class="game-block__label">Следующая игра</p>
+            <h3 class="game-block__name" id="game-next-name"></h3>
+            <p class="game-block__desc" id="game-next-desc"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel admin__side">
+        <h2 class="card__title">Управление сценами</h2>
+        <div class="status" id="status">
+          <div class="status__chips">
+            <span class="chip" id="status-mode">Сцена 1 · вступление</span>
+            <span class="chip chip--pause" id="status-paused" hidden>Пауза</span>
+          </div>
+          <h3 class="status__name" id="status-name">Главный экран с QR-кодом</h3>
+          <p class="status__meta" id="status-meta">Наблюдатели видят этот экран сейчас.</p>
+          <div class="timers">
+            <div class="timer" id="timer-1">
+              <span class="timer__label" id="timer-1-label">Общий таймер</span>
+              <span class="timer__val" id="timer-1-val">02:00</span>
+            </div>
+            <div class="timer" id="timer-2">
+              <span class="timer__label" id="timer-2-label">Таймер сцены</span>
+              <span class="timer__val" id="timer-2-val">00:45</span>
+            </div>
+          </div>
+          <p class="status__note" id="status-note">Таймеры не идут: стоят на паузе.</p>
+        </div>
+        <div class="controls">
+          <button class="btn btn--ghost" id="btn-prev" type="button">← Назад</button>
+          <button class="btn btn--primary" id="btn-next" type="button">Следующая сцена →</button>
+          <button class="btn btn--ghost" id="btn-pause" type="button">Пауза таймеров</button>
+        </div>
+        <div class="feed-card">
+          <h3 class="card__title">Действия игроков</h3>
+          <p class="card__hint">Скрытые события — «показать всем» открывает их зрителям.</p>
+          <p class="card__hint" id="feed-hidden"></p>
+          <ul class="feed" id="feed" aria-live="polite"></ul>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">Новогодняя игра 2027 · игра проходит в Telegram</footer>
 
 <script>
 (function () {
   'use strict';
 
-  /* ── Telegram WebApp SDK ── */
-  var tg = (window.Telegram && window.Telegram.WebApp) || null;
-  try {
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor('#0e1122');
-      if (tg.setBackgroundColor) tg.setBackgroundColor('#0e1122');
+  /* ─────────────────────────────────────────────────────────────
+     Демо-режим. У статической страницы нет сервера, поэтому
+     проверка логина и кода происходит прямо в браузере, а сессия
+     хранится в localStorage. При подключении бэкенда замените методы
+     объекта Auth на запросы к вашему API — остальной код не меняется.
+     ───────────────────────────────────────────────────────────── */
+  var DEMO = {
+    admin: { login: 'admin', password: '2027' },
+    gameCode: 'NY2027',
+    newYear: new Date(2027, 0, 1, 0, 0, 0) // 1 января 2027, местное время
+  };
+
+  /* Демо-состояние игры: участники, очки по играм, семь игр и 26 сцен.
+     При подключении бэкенда это состояние будет приходить с сервера. */
+  var GAMES = [
+    { name: 'Глухой телефон', desc: 'У одного игрока — правильное слово. Он выбирает следующего и передаёт слово — или нет. Через 6 ходов каждый пишет, какое слово было правильным. Угадавшие втроём получают по +2, в одиночку — +1, все — по −2.' },
+    { name: 'Подарок или уголь', desc: 'Каждый игрок выбирает другого и дарит ему подарок или уголь. Подарок даёт обоим по +1. Уголь: дарителю −1, а получатель за 1–2 угля получает +1, за 3–4 — +2, за 5–6 — +3.' },
+    { name: 'Угадай кто', desc: 'Игроки переписываются по чатам — только 2 местоимениями, 2 существительными и одним своим словом, 5 сообщений в чат. За 5 минут нужно сопоставить кодовые имена с реальными: каждое верное совпадение +1.' },
+    { name: 'Ставки', desc: 'Показывается случайное число от 20 до 80. Игоки делают ставки от 1 до 100 — цель: оказаться ближе всех к медиане числового ряда. Медиана +2, вторые крайние +1, первые крайние −1; если крайним или медианой оказалось само число — каждый теряет 1.' },
+    { name: 'Сапер', desc: 'Поле 6 на 6. Каждый игрок минирует два поля, затем бот случайно распределяет, кто за кого идёт по минному полю. Чья мина взорвалась — +1, подорвавшийся — −1; на своей мине — +2.' },
+    { name: 'Хлопушка из 6 комнат', desc: 'Каждый игрок выбирает одну из 6 хлопушек для другого игрока, затем — одну из своих. Хлопушка с чётным числом выборов обезврежена: выбравшие её получают +1.' },
+    { name: 'Да или нет', desc: 'Тройки игроков: один знает слово, двое задают по два вопроса и угадывают. Угадавший получает +1; если никто не угадал — знающий слово получает +2.' }
+  ];
+
+  /* Очки демо-вечера посчитаны по правилам игр в scripts/calc_scores.py:
+     итоги — Аня 3, Борис 4, Вера 5, Гоша 3, Даша 5, Женя 6; после трёх игр — Вера 5, Гоша 5. */
+  var GAME = {
+    players: [
+      { name: 'Аня',   scores: [0,  2, 0,  1, -1, 1, 0] },
+      { name: 'Борис', scores: [0,  0, 0,  2,  1, 1, 0] },
+      { name: 'Вера',  scores: [2,  2, 1, -1,  0, 1, 0] },
+      { name: 'Гоша',  scores: [2,  2, 1, -1, -1, 0, 0] },
+      { name: 'Даша',  scores: [0,  0, 1,  1,  1, 1, 1] },
+      { name: 'Женя',  scores: [2, -1, 1,  0,  2, 0, 2] }
+    ],
+    feed: [
+      { player: 'Вера', text: 'передала слово «Снежная баба»', visible: false, time: '19:41' },
+      { player: 'Борис', text: 'передал слово «Снеговик»', visible: false, time: '19:40' },
+      { player: 'Аня', text: 'выбрала, кому подарить подарок', visible: false, time: '19:39' },
+      { player: 'Женя', text: 'написала сообщение в чат с «Иглу»', visible: false, time: '19:38' },
+      { player: 'Даша', text: 'сделала ставку 44', visible: false, time: '19:37' },
+      { player: 'Вера', text: 'угадала слово «Снегурочка» — +2', visible: true, time: '19:35' },
+      { player: 'Гоша', text: 'угадал слово «Снегурочка» — +2', visible: true, time: '19:35' },
+      { player: 'Женя', text: 'угадала слово «Снегурочка» — +2', visible: true, time: '19:35' }
+    ],
+    timers: {
+      main: 120,   // общий таймер вечера, сек
+      scene: 45    // таймер текущей сцены, сек
     }
-  } catch (e) {}
+  };
 
-  var NEED = 4;                                  // сколько игроков нужно для старта
-  var STORAGE_KEY = 'minigame.player.name';      // ключ для сохранения имени
-  var BOT_NAMES = ['Аня', 'Миша', 'Катя', 'Дима', 'Оля', 'Саша', 'Женя', 'Кирилл', 'Настя', 'Лиза', 'Пётр', 'Марина'];
+  var SESSION_KEY = 'ny-game-2027.session';
+  var MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  var ROLE = {
+    admin: { label: 'Админ', icon: '#i-star' },
+    watcher: { label: 'Наблюдатель', icon: '#i-eye' }
+  };
 
-  var players = [];      // { name: String, you: Boolean, grad: 'g0'..'g5' }
-  var timers = [];
-  var gradIdx = 0;
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+  function pad(n) { return String(n).padStart(2, '0'); }
 
-  function $(id) { return document.getElementById(id); }
-  function haptic(kind) {
-    try { if (tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred) tg.HapticFeedback.impactOccurred(kind); } catch (e) {}
+  /* ── Авторизация ────────────────────────────────────────────── */
+  var Auth = {
+    admin: function (login, password) {
+      return wait(500).then(function () {
+        if (login.trim() === DEMO.admin.login && password === DEMO.admin.password) {
+          return { role: 'admin', name: login.trim(), game: DEMO.gameCode };
+        }
+        throw new Error('Неверный логин или пароль. Попробуйте ещё раз.');
+      });
+    },
+    watcher: function (code, name) {
+      return wait(500).then(function () {
+        if (code.trim().toUpperCase() === DEMO.gameCode) {
+          return { role: 'watcher', name: name.trim() || 'Гость', game: DEMO.gameCode };
+        }
+        throw new Error('Игра с таким кодом не найдена. Проверьте код у админа.');
+      });
+    }
+  };
+
+  /* ── Сессия ─────────────────────────────────────────────────── */
+  function loadSession() {
+    try {
+      var raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      return (s && ROLE[s.role]) ? s : null;
+    } catch (e) { return null; }
   }
-  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function saveSession(s) {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) { /* хранилище недоступно */ }
+  }
+  function clearSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* хранилище недоступно */ }
+  }
+
+  /* ── Маршруты: #/ → главная, #/login/<роль>, #/lobby ───────── */
+  var views = Array.prototype.slice.call(document.querySelectorAll('.view'));
+
+  function go(path, replace) {
+    var hash = '#/' + path;
+    if (location.hash === hash) { route(); return; }
+    if (replace) { location.replace(hash); } else { location.hash = hash; }
+  }
+
+  function showView(name, focusTarget) {
+    views.forEach(function (v) { v.hidden = v.dataset.view !== name; });
+    document.body.dataset.view = name;
+    window.scrollTo(0, 0);
+    var view = views.filter(function (v) { return v.dataset.view === name; })[0];
+    var target = focusTarget || (view && view.querySelector('[tabindex="-1"]'));
+    if (target) target.focus({ preventScroll: true });
+  }
+
+  function renderHeader(session) {
+    $('#session').hidden = !session;
+    if (!session) return;
+    $('#session-role').textContent = ROLE[session.role].label;
+    $('#session-name').textContent = session.name;
+  }
+
+  function resetForm(form) {
+    form.reset();
+    setMsg(form, '');
+    setLoading(form, false);
+    form.querySelectorAll('[data-toggle]').forEach(function (btn) {
+      document.getElementById(btn.dataset.toggle).type = 'password';
+      btn.textContent = 'Показать';
+    });
+  }
+
+  function showLogin(role) {
+    var isAdmin = role === 'admin';
+    var panel = isAdmin ? $('#panel-admin') : $('#panel-watcher');
+    $('#panel-admin').hidden = !isAdmin;
+    $('#panel-watcher').hidden = isAdmin;
+    resetForm($('form', panel));
+    showView('login', $('.panel__title', panel));
+  }
+
+  function renderLobby(s) {
+    var isAdmin = s.role === 'admin';
+    $('#stage').hidden = isAdmin;
+    $('#admin-panel').hidden = !isAdmin;
+    var st = loadState();
+    if (isAdmin) {
+      Console.render(st);
+    } else {
+      Screen.render(st);
+    }
+  }
+
+  /* ── Панель админа и сцены наблюдателя ──────────────────────── */
+  var SCENES = [
+    { n: 1,  kind: 'intro',   title: 'Главный экран с QR-кодом', chip: 'вступление', played: 0 },
+    { n: 2,  kind: 'intro',   title: 'Новогодняя игра 2027', chip: 'вступление', played: 0 },
+    { n: 3,  kind: 'cover',   game: 0, chip: 'игра 1' },
+    { n: 4,  kind: 'game',    game: 0, chip: 'игра 1 · идёт' },
+    { n: 5,  kind: 'results', game: 0, chip: 'игра 1 · итоги', played: 1 },
+    { n: 6,  kind: 'cover',   game: 1, chip: 'игра 2' },
+    { n: 7,  kind: 'game',    game: 1, chip: 'игра 2 · идёт' },
+    { n: 8,  kind: 'results', game: 1, chip: 'игра 2 · итоги', played: 2 },
+    { n: 9,  kind: 'cover',   game: 2, chip: 'игра 3' },
+    { n: 10, kind: 'game',    game: 2, chip: 'игра 3 · идёт' },
+    { n: 11, kind: 'results', game: 2, chip: 'игра 3 · итоги', played: 3 },
+    { n: 12, kind: 'standings', title: 'Промежуточные итоги', chip: 'промежуточные итоги', played: 3 },
+    { n: 13, kind: 'cover',   game: 3, chip: 'игра 4' },
+    { n: 14, kind: 'game',    game: 3, chip: 'игра 4 · идёт' },
+    { n: 15, kind: 'results', game: 3, chip: 'игра 4 · итоги', played: 4 },
+    { n: 16, kind: 'cover',   game: 4, chip: 'игра 5' },
+    { n: 17, kind: 'game',    game: 4, chip: 'игра 5 · фаза 1' },
+    { n: 18, kind: 'game',    game: 4, chip: 'игра 5 · фаза 2' },
+    { n: 19, kind: 'results', game: 4, chip: 'игра 5 · финал', played: 5 },
+    { n: 20, kind: 'cover',   game: 5, chip: 'игра 6' },
+    { n: 21, kind: 'game',    game: 5, chip: 'игра 6 · идёт' },
+    { n: 22, kind: 'results', game: 5, chip: 'игра 6 · итоги', played: 6 },
+    { n: 23, kind: 'cover',   game: 6, chip: 'игра 7' },
+    { n: 24, kind: 'game',    game: 6, chip: 'игра 7 · команды' },
+    { n: 25, kind: 'game',    game: 6, chip: 'игра 7 · идёт' },
+    { n: 26, kind: 'final',   title: 'Победитель вечера', chip: 'финал', played: 7 }
+  ];
+
+  /* ── Общее состояние: сцена, пауза, лента ──────────────────────
+     Живёт в localStorage (переживает перезагрузку) и рассылается
+     по вкладкам через BroadcastChannel: пульт админа жмёт кнопки,
+     экран наблюдателя в другой вкладке меняет сцену мгновенно. */
+  var STATE_KEY = 'ny-game-2027.state';
+  var SESSION_ID = String(Date.now()) + Math.random().toString(36).slice(2, 7);
+  var bus = null;
+  try { bus = new BroadcastChannel('ny-game-2027'); } catch (e) { /* старые браузеры — fallback на storage-событие */ }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STATE_KEY);
+      if (raw) {
+        var st = JSON.parse(raw);
+        if (st && st.scene >= 1 && st.scene <= SCENES.length) {
+          /* старым событиям без id (из демо-данных) присваиваем id — кнопка «показать всем» найдёт их */
+          (st.feed || []).forEach(function (ev, i) {
+            if (!ev.id) ev.id = 'seed' + i + '-' + String(Math.random()).slice(2, 6);
+          });
+          return st;
+        }
+      }
+    } catch (e) { /* повреждённое — пересоздаём */ }
+    return { scene: 1, paused: true, feed: GAME.feed.slice(), rev: 0 };
+  }
+  function saveState(st) {
+    st.rev = (st.rev || 0) + 1;
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch (e) { /* приватный режим */ }
+    if (bus) bus.postMessage({ type: 'state', rev: st.rev, source: SESSION_ID });
+    else { try { localStorage.setItem('ny-game-2027.poke', String(Date.now())); } catch (e) {} }
+  }
+
+  /* таймеры идут по секундам только у вкладки, где их запустили */
+  var T = { main: 0, scene: 0 };
+  function parseTimers(st) {
+    T.main = GAME.timers.main;
+    T.scene = GAME.timers.scene;
+    if (st.timers) { T.main = st.timers.main; T.scene = st.timers.scene; }
+  }
+  function tickTimers(st) {
+    if (st.paused) return;
+    if (T.scene > 0) T.scene--;
+    if (T.main > 0) T.main--;
+    st.timers = { main: T.main, scene: T.scene };
+  }
+
+  function sceneInfo(st) { return SCENES[(st || STATE).scene - 1]; }
+  function gameIdx(sc) { return typeof sc.game === 'number' ? sc.game : null; }
+
+  /* сколько игр завершено к текущей сцене (у сцен итогов и финала — записано) */
+  function playedCount(st) {
+    var sc = sceneInfo(st);
+    return (sc && typeof sc.played === 'number') ? sc.played : 0;
+  }
+
+  /* ── Пульт админа ────────────────────────────────────────────── */
+  var Console = (function () {
+    var els = {};
+    var bound = false;
+
+    function findEls() {
+      els = {
+        head: $('#ptable-head'), body: $('#ptable-body'),
+        gameNowName: $('#game-now-name'), gameNowDesc: $('#game-now-desc'),
+        gameNextName: $('#game-next-name'), gameNextDesc: $('#game-next-desc'),
+        statusMode: $('#status-mode'), statusPaused: $('#status-paused'),
+        statusName: $('#status-name'), statusMeta: $('#status-meta'), status: $('#status'),
+        timer1Val: $('#timer-1-val'), timer1Box: $('#timer-1'),
+        timer2Val: $('#timer-2-val'), timer2Box: $('#timer-2'),
+        statusNote: $('#status-note'),
+        btnNext: $('#btn-next'), btnPrev: $('#btn-prev'), btnPause: $('#btn-pause'),
+        feed: $('#feed')
+      };
+    }
+
+    function fmt(sec) { return pad(Math.floor(sec / 60)) + ':' + pad(sec % 60); }
+
+    /* таблица участников: колонки по завершённым играм, текущая — «—» пока идёт */
+    function renderTable(st) {
+      var sc = sceneInfo(st);
+      var played = playedCount(st);
+      var cols = played + (sc.kind === 'game' ? 1 : 0);
+      var head = '<tr><th scope="col">Участник</th>';
+      for (var r = 1; r <= Math.max(1, cols); r++) head += '<th scope="col">Игра ' + r + '</th>';
+      head += '<th scope="col">Итого</th>';
+      els.head.innerHTML = head;
+
+      var rows = GAME.players.map(function (p) {
+        var cells = '', total = 0;
+        for (var r = 0; r < Math.max(1, cols); r++) {
+          var v = p.scores[r];
+          if (v === null || v === undefined) cells += '<td>—</td>';
+          else { cells += '<td>' + v + '</td>'; total += v; }
+        }
+        return '<tr><td>' + p.name + '</td>' + cells + '<td class="total">' + total + '</td></tr>';
+      }).join('');
+      els.body.innerHTML = rows;
+
+      var hint = sc.kind === 'game' && gameIdx(sc) !== null
+        ? 'Игра ' + (gameIdx(sc) + 1) + ' идёт — очки будут добавлены по окончании.'
+        : 'Итого считается по завершённым играм.';
+      $('#table-legend').textContent = 'Игр сыграно: ' + played + ' из 7. ' + hint;
+    }
+
+    function renderGames(st) {
+      var sc = sceneInfo(st);
+      var idx = gameIdx(sc);
+      if (idx === null) {
+        els.gameNowName.textContent = sc.kind === 'intro' ? 'Вступление' : (sc.kind === 'final' ? 'Подведение итогов' : 'Промежуточные итоги');
+        els.gameNowDesc.textContent = sc.kind === 'intro' ? 'Покажите зрителям QR-код и правила.' : 'Покажите таблицу очков на экране.';
+        els.gameNextName.textContent = 'Игра 1 · ' + GAMES[0].name;
+        els.gameNextDesc.textContent = GAMES[0].desc;
+        return;
+      }
+      var now = GAMES[idx];
+      var next = GAMES[idx + 1];
+      els.gameNowName.textContent = 'Игра ' + (idx + 1) + ' · ' + now.name;
+      els.gameNowDesc.textContent = now.desc;
+      els.gameNextName.textContent = next ? 'Игра ' + (idx + 2) + ' · ' + next.name : 'Подведение итогов';
+      els.gameNextDesc.textContent = next ? next.desc : 'Покажите победителя вечера и поздравьте всех!';
+    }
+
+    function renderStatus(st) {
+      var sc = sceneInfo(st);
+      var next = SCENES[st.scene] ? SCENES[st.scene].chip : null;
+      els.statusMode.textContent = 'Сцена ' + sc.n + ' · ' + sc.chip;
+      els.statusPaused.hidden = !st.paused;
+      els.statusName.textContent = sc.title || (GAMES[gameIdx(sc)] ? GAMES[gameIdx(sc)].name : '');
+      els.statusMeta.textContent = st.scene < SCENES.length
+        ? 'Следом: ' + (next || 'итоги вечера')
+        : 'Это последняя сцена вечера.';
+      els.status.classList.toggle('is-paused', st.paused);
+      els.statusNote.textContent = st.paused
+        ? 'Таймеры не идут: сцена на паузе.'
+        : 'Таймеры идут.';
+      els.btnPause.textContent = st.paused ? 'Пустить таймеры' : 'Пауза таймеров';
+      els.btnPrev.disabled = st.scene === 1;
+      els.btnNext.disabled = st.scene === SCENES.length;
+      els.btnNext.textContent = st.scene === SCENES.length ? 'Последняя сцена' : 'Следующая сцена →';
+    }
+
+    function renderTimers(st) {
+      els.timer1Val.textContent = fmt(T.main);
+      els.timer2Val.textContent = fmt(T.scene);
+      els.timer1Box.classList.toggle('is-zero', T.main === 0);
+      els.timer2Box.classList.toggle('is-zero', T.scene === 0);
+    }
+
+    /* лента: скрытые события открываются по кнопке (админ решает, когда зрителям пора видеть) */
+    function renderFeed(st) {
+      if (!st.feed.length) {
+        els.feed.innerHTML = '<li class="feed-empty">Пока тихо — игроки ещё не сделали ход.</li>';
+        return;
+      }
+      els.feed.innerHTML = st.feed.map(function (ev) {
+        var badge = ev.visible
+          ? '<span class="badge badge--pub">видно всем</span>'
+          : '<button class="feed__reveal" data-reveal="' + ev.id + '" type="button">показать всем</button>';
+        return '<li class="feed__item' + (ev.visible ? '' : ' is-hidden') + '">' +
+          '<span class="feed__time">' + ev.time + '</span>' +
+          '<span class="feed__text"><b>' + ev.player + '</b> ' + ev.text + '</span>' +
+          badge + '</li>';
+      }).join('');
+      var counter = $('#feed-hidden');
+      if (counter) counter.textContent = 'Скрытых событий: ' + st.feed.filter(function (ev) { return !ev.visible; }).length;
+    }
+
+    function renderAll(st) { renderTable(st); renderGames(st); renderStatus(st); renderTimers(st); renderFeed(st); }
+
+    /* ── управление ─────────────────────────────────────────────── */
+    function goScene(st, delta) {
+      var target = st.scene + delta;
+      if (target < 1 || target > SCENES.length) return;
+      st.scene = target;
+      T.scene = GAME.timers.scene;
+      st.timers = { main: T.main, scene: T.scene };
+      var now = SCENES[target - 1];
+      pushFeed(st, 'admin', 'переключил экран: сцена ' + target + ' («' + (now.title || now.chip) + '»)', true);
+      renderAll(st);
+    }
+
+    function togglePause(st) {
+      st.paused = !st.paused;
+      saveState(st);
+      renderStatus(st);
+    }
+
+    function pushFeed(st, player, text, visible) {
+      var d = new Date();
+      st.feed.unshift({ player: player, text: text, visible: visible, time: pad(d.getHours()) + ':' + pad(d.getMinutes()), id: 'ev' + Date.now() + Math.random().toString(36).slice(2, 5) });
+      if (st.feed.length > 40) st.feed.length = 40;
+      saveState(st);
+    }
+
+    /* имитация действий игроков из Telegram: редкие скрытые события */
+    var simEvents = [
+      { who: 'Вера', text: 'передала слово по цепочке' },
+      { who: 'Аня', text: 'выбрала, кому подарить подарок' },
+      { who: 'Гоша', text: 'написал сообщение в чат с «Комет»' },
+      { who: 'Даша', text: 'сделала ставку' },
+      { who: 'Женя', text: 'выбрала поле на минной карте' },
+      { who: 'Борис', text: 'выбрал хлопушку №3' }
+    ];
+    function startSimulation(getState) {
+      setInterval(function () {
+        var st = getState();
+        if (!st || st.paused) return;
+        var ev = simEvents[Math.floor(Math.random() * simEvents.length)];
+        pushFeed(st, ev.who, ev.text, false);
+      }, 15000);
+    }
+
+    return {
+      render: function (st) {
+        findEls();
+        parseTimers(st);
+        renderAll(st);
+        if (!bound) {
+          bound = true;
+          els.btnNext.addEventListener('click', function () { goScene(loadState(), 1); });
+          els.btnPrev.addEventListener('click', function () { goScene(loadState(), -1); });
+          els.btnPause.addEventListener('click', function () { togglePause(loadState()); });
+          els.feed.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('[data-reveal]') : null;
+            if (!btn) return;
+            var id = btn.getAttribute('data-reveal');
+            var s = loadState();
+            s.feed.forEach(function (ev) { if (ev.id === id) ev.visible = true; });
+            saveState(s);
+            renderFeed(s);
+          });
+          startSimulation(loadState);
+          setInterval(function () {
+            var s = loadState();
+            tickTimers(s);
+            if (s.timers && s.timers.scene === 0) saveState(s);
+            renderTimers(s);
+          }, 1000);
+        }
+      },
+      onExternal: function (st) { parseTimers(st); renderAll(st); }
+    };
+  })();
+
+  /* ── Экран наблюдателя: показывает текущую сцену ──────────────── */
+  var Screen = (function () {
+    var els = {};
+    var bound = false;
+
+    function findEls() {
+      els = {
+        scenes: Array.prototype.slice.call(document.querySelectorAll('.scene')),
+        stageMeta: $('#stage-meta'),
+        tickerList: $('#ticker-list')
+      };
+    }
+
+    function renderScene(st) {
+      els.scenes.forEach(function (el) { el.hidden = Number(el.dataset.scene) !== st.scene; });
+      els.stageMeta.textContent = 'Сцена ' + st.scene + ' из ' + SCENES.length;
+      /* тикер — только раскрытые события */
+      var pub = st.feed.filter(function (ev) { return ev.visible; }).slice(0, 5);
+      if (els.tickerList) {
+        els.tickerList.innerHTML = pub.length
+          ? pub.map(function (ev) { return '<li class="ticker__item"><b>' + ev.player + '</b> ' + ev.text + '</li>'; }).join('')
+          : '<li class="ticker__item">Следите за ходом игры…</li>';
+      }
+    }
+
+    return {
+      render: function (st) {
+        findEls();
+        renderScene(st);
+        if (!bound) {
+          bound = true;
+          setInterval(function () { renderScene(loadState()); }, 5000);
+        }
+      },
+      onExternal: function (st) { renderScene(st); }
+    };
+  })();
+
+  /* приём обновлений из других вкладок */
+  function onExternalState() {
+    var st = loadState();
+    if (document.body.dataset.view !== 'lobby') return;
+    var isAdmin = !$('#admin-panel').hidden;
+    if (isAdmin) Console.onExternal(st); else Screen.onExternal(st);
+  }
+  if (bus) bus.onmessage = function (e) { if (e.data && e.data.type === 'state') onExternalState(); };
+  window.addEventListener('storage', function (e) {
+    if (e.key === STATE_KEY || e.key === 'ny-game-2027.poke') onExternalState();
+  });
+
+
+  function route() {
+    var session = loadSession();
+    var path = location.hash.replace(/^#\/?/, '').replace(/\/+$/, '');
+    renderHeader(session);
+
+    if (path === 'lobby') {
+      if (!session) { go('', true); return; }
+      renderLobby(session);
+      showView('lobby');
+      return;
+    }
+    if (path === 'login/admin' || path === 'login/watcher') {
+      showLogin(path.slice(6));
+      return;
+    }
+    if (path !== '') { go('', true); return; }        // неизвестный адрес → главная
+    if (session) { go('lobby', true); return; }       // уже вошли → сразу на экран игры
+    showView('home');
+  }
+
+  /* ── Формы ──────────────────────────────────────────────────── */
+  function setMsg(form, text) {
+    var msg = $('.form-msg', form);
+    msg.textContent = text || '';
+    msg.hidden = !text;
+  }
+
+  function setLoading(form, on) {
+    var btn = $('button[type="submit"]', form);
+    btn.disabled = on;
+    btn.classList.toggle('is-loading', on);
+    $('.btn__label', btn).textContent = on ? 'Проверяем…' : 'Войти';
+    form.setAttribute('aria-busy', String(on));
+  }
+
+  function onSubmit(form, fn) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (form.getAttribute('aria-busy') === 'true') return;
+      setMsg(form, '');
+      if (!form.reportValidity()) return;
+      setLoading(form, true);
+      fn(new FormData(form))
+        .then(function (session) {
+          saveSession(Object.assign({}, session, { loginAt: Date.now() }));
+          go('lobby');
+        })
+        .catch(function (err) {
+          setMsg(form, err && err.message ? err.message : 'Не удалось войти. Попробуйте позже.');
+          form.classList.remove('shake');
+          void form.offsetWidth;
+          form.classList.add('shake');
+        })
+        .then(function () { setLoading(form, false); });
+    });
+  }
+
+  onSubmit($('#form-admin'), function (data) {
+    return Auth.admin(String(data.get('login')), String(data.get('password')));
+  });
+  onSubmit($('#form-watcher'), function (data) {
+    return Auth.watcher(String(data.get('code')), String(data.get('name') || ''));
+  });
+
+  document.querySelectorAll('[data-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input = document.getElementById(btn.dataset.toggle);
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Скрыть' : 'Показать';
+      input.focus();
+    });
+  });
+
+  function logout() { clearSession(); go(''); }
+  $('#logout-top').addEventListener('click', logout);
+
+  window.addEventListener('hashchange', route);
+  route();
+
+  /* ── Счётчик до Нового года ─────────────────────────────────── */
   function plural(n, forms) {
     var m10 = n % 10, m100 = n % 100;
     if (m10 === 1 && m100 !== 11) return forms[0];
-    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return forms[1];
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return forms[1];
     return forms[2];
   }
-  function initials(name) {
-    var clean = name.replace(/[^0-9A-Za-zА-Яа-яЁё ]/g, ' ').trim();
-    var parts = clean.split(/\s+/).filter(Boolean);
-    if (!parts.length) return '?';
-    if (parts.length > 1) return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
-    return parts[0].charAt(0).toUpperCase();
-  }
-  function show(id) {
-    var screens = document.querySelectorAll('.screen');
-    for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
-    $(id).classList.add('active');
-  }
-
-  /* ── индикатор окружения ── */
-  (function initEnv() {
-    var envEl = $('env'), envText = $('env-text');
-    if (tg) { envEl.classList.add('tg'); envText.textContent = 'Запущено в Telegram'; }
-    else { envText.textContent = 'Предпросмотр в браузере · приложение готово к встраиванию в Telegram'; }
-  })();
-
-  /* ── Экран 1: вход ── */
-  var input = $('name-input');
-  var saved = null;
-  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
-  if (saved) input.value = saved;
-  else if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
-    input.value = tg.initDataUnsafe.user.first_name;   // предзаполняем именем из Telegram
-  }
-
-  function confirmName() {
-    var name = input.value.replace(/\s+/g, ' ').trim();
-    var err = $('error');
-    if (name.length < 2) {
-      err.textContent = 'Введите имя — минимум 2 символа';
-      err.classList.remove('hidden');
-      input.focus();
+  var countdownTimer = setInterval(tickCountdown, 1000);
+  function tickCountdown() {
+    var el = $('#countdown');
+    if (!el) return;
+    var diff = DEMO.newYear.getTime() - Date.now();
+    if (diff <= 0) {
+      el.textContent = 'С Новым 2027 годом!';
+      clearInterval(countdownTimer);
       return;
     }
-    err.classList.add('hidden');
-    try { localStorage.setItem(STORAGE_KEY, name); } catch (e) {}
-    haptic('medium');
-    startWaiting(name);
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor(diff / 3600000) % 24;
+    var m = Math.floor(diff / 60000) % 60;
+    var s = Math.floor(diff / 1000) % 60;
+    var days = d > 0 ? d + ' ' + plural(d, ['день', 'дня', 'дней']) + ' ' : '';
+    el.innerHTML = 'До Нового года — <b>' + days + pad(h) + ':' + pad(m) + ':' + pad(s) + '</b>';
   }
-  $('btn-play').addEventListener('click', confirmName);
-  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') confirmName(); });
+  tickCountdown();
 
-  /* ── Экран 2: ожидание ── */
-  function renderLobby(newIdx) {
-    var list = $('players');
-    list.innerHTML = '';
-    players.forEach(function (p, i) {
-      var li = document.createElement('li');
-      li.className = 'player' + (i === newIdx ? ' new' : '');
-      var av = document.createElement('div');
-      av.className = 'avatar ' + p.grad;
-      av.textContent = initials(p.name);
-      var info = document.createElement('div');
-      info.className = 'pinfo';
-      var nm = document.createElement('div');
-      nm.className = 'pname';
-      nm.textContent = p.name;
-      var st = document.createElement('div');
-      st.className = 'pstatus' + (i === newIdx && !p.you ? ' joined' : '');
-      st.textContent = p.you ? 'вы в лобби' : (i === newIdx ? 'только что присоединился' : 'в лобби');
-      info.appendChild(nm); info.appendChild(st);
-      li.appendChild(av); li.appendChild(info);
-      if (p.you) {
-        var b = document.createElement('span');
-        b.className = 'badge';
-        b.textContent = 'Вы';
-        li.appendChild(b);
+  /* ── Гирлянда ───────────────────────────────────────────────── */
+  (function initGarland() {
+    var garland = $('#garland');
+    var colors = ['#ff9d94', '#ffd479', '#8fd9a8', '#8cc6ff'];
+    function render() {
+      var count = window.innerWidth < 520 ? 12 : 24;
+      garland.innerHTML = '';
+      for (var i = 0; i < count; i++) {
+        var b = document.createElement('i');
+        b.className = 'bulb';
+        b.style.left = ((i + 0.5) * 100 / count) + '%';
+        b.style.setProperty('--i', i);
+        b.style.setProperty('--c', colors[i % colors.length]);
+        garland.appendChild(b);
       }
-      list.appendChild(li);
-    });
-    for (var s = players.length; s < NEED; s++) {
-      var slot = document.createElement('li');
-      slot.className = 'slot';
-      slot.innerHTML = '<div class="avatar">?</div><div class="pinfo"><div class="pname sname">Свободное место</div><div class="pstatus">ожидаем игрока…</div></div>';
-      list.appendChild(slot);
     }
-    $('p-count').textContent = players.length;
-    $('p-bar').style.width = (players.length / NEED * 100) + '%';
-    var left = NEED - players.length;
-    $('wait-status').textContent = left > 0
-      ? 'Ожидаем ещё ' + left + ' ' + plural(left, ['игрока', 'игрока', 'игроков']) + '…'
-      : 'Все игроки собрались!';
-  }
+    render();
+    window.addEventListener('resize', render);
+  })();
 
-  function startWaiting(name) {
-    clearTimers();
-    gradIdx = 1;
-    players = [{ name: name, you: true, grad: 'g0' }];
-    show('screen-waiting');
-    renderLobby(-1);
+  /* ── Снегопад ──────────────────────────────────────────────── */
+  (function initSnow() {
+    var canvas = document.getElementById('snow');
+    var ctx = canvas.getContext('2d');
+    if (!ctx) { canvas.hidden = true; return; }
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var flakes = [], W = 0, H = 0, t = 0;
 
-    /* Имитация подключения: реальные игроки появятся, когда будет сервер (этап 2) */
-    var bots = BOT_NAMES.slice().sort(function () { return Math.random() - .5; }).slice(0, NEED - 1);
-    var delay = 1600 + Math.random() * 1600;
-    bots.forEach(function (bot) {
-      timers.push(setTimeout(function () { joinPlayer(bot); }, delay));
-      delay += 1200 + Math.random() * 2200;
-    });
-  }
-
-  function joinPlayer(name) {
-    players.push({ name: name, you: false, grad: 'g' + (gradIdx % 6) });
-    gradIdx++;
-    haptic('light');
-    renderLobby(players.length - 1);
-    if (players.length >= NEED) {
-      $('wait-status').textContent = 'Все игроки собрались!';
-      timers.push(setTimeout(beginCountdown, 900));
+    function makeFlake(anywhere) {
+      return {
+        x: Math.random() * W,
+        y: anywhere ? Math.random() * H : -8,
+        r: 0.8 + Math.random() * 2.6,
+        speed: 0.25 + Math.random() * 0.9,
+        phase: Math.random() * Math.PI * 2,
+        drift: 0.15 + Math.random() * 0.35,
+        alpha: 0.35 + Math.random() * 0.65
+      };
     }
-  }
-
-  /* ── обратный отсчёт перед стартом ── */
-  function beginCountdown() {
-    var overlay = $('overlay'), num = $('count-num');
-    overlay.classList.remove('hidden');
-    var n = 3;
-    function tick() {
-      num.textContent = n;
-      num.style.animation = 'none';
-      void num.offsetWidth;      // перезапуск CSS-анимации
-      num.style.animation = '';
-      haptic('medium');
-      n--;
-      if (n > 0) { timers.push(setTimeout(tick, 850)); }
-      else { timers.push(setTimeout(function () { overlay.classList.add('hidden'); showStart(); }, 850)); }
+    function resize() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      flakes = Array.from({ length: Math.min(160, Math.max(30, Math.round(W * H / 9000))) }, function () {
+        return makeFlake(true);
+      });
+      if (reduceMotion) draw();
     }
-    tick();
-  }
-
-  /* ── Экран 3: команда собрана ── */
-  function showStart() {
-    var team = $('team');
-    team.innerHTML = '';
-    players.forEach(function (p) {
-      var li = document.createElement('li');
-      li.className = 'player';
-      var av = document.createElement('div');
-      av.className = 'avatar ' + p.grad;
-      av.textContent = initials(p.name);
-      var info = document.createElement('div');
-      info.className = 'pinfo';
-      var nm = document.createElement('div');
-      nm.className = 'pname';
-      nm.textContent = p.name;
-      info.appendChild(nm);
-      li.appendChild(av); li.appendChild(info);
-      team.appendChild(li);
-    });
-    show('screen-start');
-    haptic('heavy');
-  }
-
-  $('btn-leave').addEventListener('click', function () {
-    clearTimers();
-    players = [];
-    haptic('light');
-    show('screen-login');
-  });
-  $('btn-home').addEventListener('click', function () {
-    clearTimers();
-    players = [];
-    haptic('light');
-    show('screen-login');
-  });
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      flakes.forEach(function (f) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
+        ctx.fill();
+      });
+    }
+    function frame() {
+      t += 0.016;
+      flakes.forEach(function (f) {
+        f.y += f.speed;
+        f.x += Math.sin(t + f.phase) * f.drift;
+        if (f.y > H + 8) Object.assign(f, makeFlake(false));
+      });
+      draw();
+      requestAnimationFrame(frame);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    if (!reduceMotion) requestAnimationFrame(frame);
+  })();
 })();
 </script>
 </body>
